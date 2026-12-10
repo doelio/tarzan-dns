@@ -1,0 +1,111 @@
+---
+// One stretch of the home page's corridor (Reaper.astro) for a guide page: the doors that
+// page is about, each under its country's flag, and nobody in front of them. Same paint box,
+// same hand-cut shapes from ../paint.ts, same filters from Paint.astro. Nothing here moves.
+import { siCisco, siQuad9, siCloudflare } from "simple-icons";
+import { flags } from "../flags";
+import { cut, dabs, type Patch } from "../paint";
+
+const { alt, id } = Astro.props as { alt: string; id: "be" | "fr" };
+const sets = {
+  be: [{ x: 170, name: "1.1.1.1", year: "2027", cc: "BE", icon: siCloudflare, gone: false }],
+  fr: [
+    { x: 70, name: "OpenDNS", year: "2024", cc: "FR", icon: siCisco, gone: true },
+    { x: 270, name: "Quad9", year: "2026", cc: "FR", icon: siQuad9, gone: true },
+  ],
+};
+const doors = sets[id];
+
+const wall: Patch[] = [
+  [4, 22, 120, 82, "p"], [120, 22, 110, 62, "y"], [226, 22, 130, 80, "s"], [352, 22, 124, 84, "p"],
+  [4, 100, 66, 134, "o"], [4, 230, 66, 144, "p"],
+  [66, 100, 108, 132, "y"], [66, 228, 108, 146, "s"],
+  [206, 80, 68, 168, "g"], [206, 244, 68, 130, "u"],
+  [306, 100, 108, 128, "u"], [306, 224, 108, 150, "o"],
+  [410, 102, 66, 150, "g"], [410, 250, 66, 124, "p"],
+];
+const strokes = wall.map(([x, y, w, h], i) => dabs(x, y, w, h, i, w * h > 9000 ? 3 : 2)).join("");
+---
+
+<svg class="doors" viewBox="0 0 480 440" role="img" aria-label={alt}>
+  <defs>
+    <clipPath id="gs-round"><circle cx="12" cy="12" r="12"></circle></clipPath>
+  </defs>
+
+  <g class="wall" filter="url(#paint)">
+    <path class="l" d={cut(4, 22, 472, 352, 3, 3)} />
+    {wall.map(([x, y, w, h, c], i) => <path class={c} d={cut(x, y, w, h, i + 1, 4)} />)}
+    <path class="d" d={strokes} />
+    <path class="u floor" d={cut(0, 371, 480, 14, 2, 2)} />
+  </g>
+
+  {doors.map((d, i) => (
+    <g transform={`translate(${d.x} 0)`}>
+      <g transform="translate(58 62)">
+        <path class="w" d="M12-5 25-1 29 12 24 25 12 29-1 25-5 12-1-1Z" />
+        <g clip-path="url(#gs-round)" set:html={flags[d.cc]} />
+        <circle cx="12" cy="12" r="11.5" fill="none" stroke="#0c1a12" stroke-opacity=".15" />
+      </g>
+      <path class="c frame" filter="url(#paintv)" d={cut(0, 100, 140, 273, i + 5, 2.5)} />
+      {d.gone ? (
+        <>
+          <g filter="url(#paintv)">
+            <path class="k hole" d={cut(9, 109, 122, 263, i + 9, 1.5)} />
+            <path class="l" d="M8 107 97 127 95 372 9 372Z" />
+            <path class="p" d="M8 107 40 115 34 372 9 372Z" />
+            <path class="w" d="M62 250 95 256 95 372 66 372Z" />
+          </g>
+          <g transform="translate(30 176) skewY(11)">
+            <rect width="46" height="46" rx="9" fill="#fff" />
+            <svg x="9" y="9" width="28" height="28" viewBox="0 0 24 24"><path d={d.icon.path} fill={`#${d.icon.hex}`} /></svg>
+            <path class="v" d="M-6 4-3 0 52 37 49 42ZM-6 17-3 12 52 50 49 54ZM6-4 10-7 58 25 55 30Z" />
+          </g>
+          <g filter="url(#paint)">
+            <path class="v" d="M46 375 68 365 104 361 133 367 154 370 160 379 140 386 96 389 60 387 44 382Z" />
+            <path class="r" d="M66 379 118 374 152 377 140 386 96 389 60 387Z" />
+            <path class="s" d="M76 369 100 365 105 368 80 372Z" />
+          </g>
+        </>
+      ) : (
+        <>
+          <g filter="url(#paintv)">
+            <path class="g" d={cut(9, 109, 122, 263, 11, 1.5)} />
+            <path class="g2" d={cut(22, 232, 96, 124, 5, 3)} />
+            <path class="f" d="M9 109 131 109 131 122 9 127Z" />
+            <path class="u" d="M112 240 121 238 125 246 121 254 112 252Z" />
+          </g>
+          <rect x="42" y="150" width="56" height="56" rx="11" fill="#fff" />
+          <svg x="52" y="160" width="36" height="36" viewBox="0 0 24 24"><path d={d.icon.path} fill={`#${d.icon.hex}`} /></svg>
+        </>
+      )}
+      <text x="70" y="404" text-anchor="middle" class="name">{d.name}</text>
+      <text x="70" y="426" text-anchor="middle" class="year">{d.year}</text>
+    </g>
+  ))}
+</svg>
+
+<style>
+  .doors { display: block; width: 100%; height: auto; }
+  /* the paint box, as in Reaper.astro */
+  .u { fill: #1d2180; } .c { fill: #2c4fd2; } .p { fill: #8f9ef0; } .l { fill: #c3c9f8; }
+  .y { fill: #f9df3e; } .g { fill: #62c24c; } .g2 { fill: #93d873; } .f { fill: #1f8148; } .o { fill: #f3922f; }
+  .v { fill: #e3432a; } .r { fill: #b32b1b; } .s { fill: #f5aaa0; }
+  .w { fill: #f6f2e6; } .k { fill: #0e1040; }
+  .d { fill: none; stroke: #fff; stroke-opacity: .17; stroke-width: 9; }
+  .name { font-size: 19px; font-weight: 650; fill: #0c1a12; }
+  .year { font-size: 15px; fill: #5c6a62; font-variant-numeric: tabular-nums; }
+
+  /* dark scheme: the same night corridor as the home page */
+  @media (prefers-color-scheme: dark) {
+    .name { fill: #e8efe9; }
+    .year { fill: #a7b3ab; }
+    svg [stroke="#0c1a12"] { stroke: #e8efe9; }
+    .wall .l { fill: #1a1d62; } .wall .p { fill: #262b8c; } .wall .c { fill: #1b3396; } .wall .u { fill: #0a0c36; }
+    .wall .g { fill: #1d6b45; } .wall .s { fill: #7a3565; } .wall .o { fill: #dd742a; } .wall .y { fill: #eec22f; }
+    .wall .floor { fill: #05061a; }
+    .wall { filter: url(#paintd); }
+    .d { stroke-opacity: .06; }
+    .frame { fill: #8f9ef0; }
+    .hole { fill: #05061a; }
+  }
+</style>

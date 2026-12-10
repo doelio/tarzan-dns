@@ -8,16 +8,19 @@ import providers from "../../../internal/catalog/providers.json";
 import { flags, euStars } from "../flags";
 import { downloads, version, repo } from "../config";
 import { meta, events } from "../resolvers";
+import { guides } from "../guides";
 import { strings, langs, href, type Lang } from "../i18n";
 import Paint from "./Paint.astro";
 import Reaper from "./Reaper.astro";
 import Cards from "./Cards.astro";
 
 // Content passed in replaces the landing page's sections; path is that
-// page's address below the language root.
+// page's address below the language root. A page with its own subject brings
+// its own description, and may add to the head through the "head" slot.
 const lang = Astro.props.lang as Lang;
-const { path = "", title } = Astro.props;
+const { path = "", title, description } = Astro.props;
 const t = strings(lang);
+const desc = description ?? t("meta.description");
 // The title carries {flag} and one [bracketed] word: "regulators", which follows the flag into that country's language.
 // Text after a | in the brackets stays as it is and stays against the word: [Behörden| ab].
 const titleParts = t("hero.title").split(/(\{flag\}|\[[^\]]*\])/);
@@ -75,9 +78,9 @@ const rows = providers.map((p) => {
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0b110d" media="(prefers-color-scheme: dark)" />
     <title>{title ?? t("meta.title")}</title>
-    <meta name="description" content={t("meta.description")} />
+    <meta name="description" content={desc} />
     <meta property="og:title" content={title ?? t("meta.title")} />
-    <meta property="og:description" content={t("meta.description")} />
+    <meta property="og:description" content={desc} />
     <meta property="og:url" content={url} />
     <meta property="og:type" content="website" />
     <link rel="canonical" href={url} />
@@ -86,6 +89,7 @@ const rows = providers.map((p) => {
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preload" href="/fonts/Allo.woff2" as="font" type="font/woff2" crossorigin />
+    <slot name="head" />
     <script is:inline>
       (function () {
         var p = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "";
@@ -204,7 +208,7 @@ const rows = providers.map((p) => {
         </div>
       </section>
 
-      <section class="wrap leaving">
+      <section class="wrap leaving" id="timeline">
         <h2>{t("reaper.title")}</h2>
         <Paint />
         <Reaper alt={t("reaper.alt")} next={t("reaper.next")} knock={t("reaper.knock")} />
@@ -216,6 +220,9 @@ const rows = providers.map((p) => {
             </li>
           ))}
         </ol>
+        <p class="fine left guides">
+          {guides.map((g) => <a href={href(lang) + g.slug}>{t(`guide.${g.id}.link`)}</a>)}
+        </p>
       </section>
 
       <section class="wrap">
@@ -283,6 +290,7 @@ const rows = providers.map((p) => {
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d={siGithub.path} /></svg>
             {t("oss")} · {t("oss.source")}
           </a>
+          {guides.map((g) => <a href={href(lang) + g.slug}>{t(`guide.${g.id}.short`)}</a>)}
           <a href={href(lang) + "privacy/"}>{t("privacy.title")}</a>
           <span>{t("foot.font").split("{allo}")[0]}<a href="https://allo.joshpuckett.me/" rel="noopener">Allo</a>{t("foot.font").split("{allo}")[1]}</span>
           <span>{t("dl.version", { v: version })}</span>
@@ -456,6 +464,8 @@ const rows = providers.map((p) => {
   .events li:last-child { background: #fdf6f4; }
   .events li:last-child time { color: var(--red); }
   .events li:last-child time::before { background: var(--red); box-shadow: 0 0 0 4px rgba(212, 61, 42, .16); }
+  .guides { display: flex; flex-wrap: wrap; gap: 6px 22px; }
+  .guides a:hover { color: var(--ink); }
 
   /* the table: data set sharp, the voice around it round */
   .tablebox { overflow-x: auto; }
