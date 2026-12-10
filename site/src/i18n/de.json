@@ -76,9 +76,7 @@
   "open.mac": "Entpacke die Datei und zieh tarzanDNS in „Programme“. Die App ist von Apple signiert und beglaubigt.",
   "open.windows": "Starte die Datei. Wenn SmartScreen erscheint, klicke auf „Weitere Informationen“ und dann auf „Trotzdem ausführen“.",
   "open.linux": "Installiere das .deb-Paket oder mach die Binärdatei ausführbar und starte sie. tarzanDNS braucht systemd-resolved.",
-  "foot.updates": "Die App fragt einmal am Tag bei tarzandns.eu nach, ob es eine neuere Version gibt. Sonst sendet sie nichts. Es gibt kein Konto und keine Telemetrie.",
   "foot.font": "Gesetzt in Allo von Josh Puckett.",
-  "foot.marks": "Logos gehören ihren Inhabern und dienen nur dazu, die genannten Dienste zu kennzeichnen.",
   "oss": "Open Source",
   "oss.source": "Quellcode auf GitHub",
   "via.terminal": "Terminal",
@@ -90,5 +88,17 @@
   "term.windows": "Benötigt Scoop, einen Paketmanager für Windows.",
   "dl.button": "Download für {file}",
   "warn.unsigned": "Noch nicht signiert",
-  "dl.releases": "Alle Versionen"
+  "dl.releases": "Alle Versionen",
+  "privacy.title": "Datenschutz",
+  "privacy.app": "Die App",
+  "privacy.app.1": "Kein Konto, keine Telemetrie, keine Statistiken, keine Absturzberichte.",
+  "privacy.app.2": "Deine DNS-Anfragen gehen verschlüsselt an die Resolver, die du ausgewählt hast. Jeder sieht deine IP-Adresse und die Namen, die du abfragst, und wendet seine eigene Log-Richtlinie an.",
+  "privacy.app.2.link": "Zur Tabelle.",
+  "privacy.app.3": "Beim Start und wenn du die Geschwindigkeit misst, schickt sie eine Testanfrage für example.com an jeden Resolver der Liste.",
+  "privacy.app.4": "Einmal am Tag ruft sie eine Versionsdatei von tarzandns.eu ab. Die Anfrage enthält keine Kennung.",
+  "privacy.app.5": "Auf deinem Computer speichert sie deine gewählten Resolver und Optionen sowie deine vorherigen DNS-Einstellungen, um sie wiederherstellen zu können. Antworten werden im Arbeitsspeicher zwischengespeichert und nie auf die Festplatte geschrieben.",
+  "privacy.site.1": "Keine Cookies, keine Statistiken, nichts wird von anderen Seiten geladen.",
+  "privacy.site.2": "Das Demo-Fenster merkt sich seine Sprache im lokalen Speicher deines Browsers.",
+  "privacy.site.3": "Cloudflare hostet die Seite, die Downloads, install.sh und die Versionsdatei. Wie jeder Hoster sieht es deine IP-Adresse und was du abrufst. Es begrenzt, wie viele Anfragen eine Adresse an /download/ stellen kann.",
+  "privacy.site.4": "Scoop und die Release-Seite laden von GitHub herunter."
 }

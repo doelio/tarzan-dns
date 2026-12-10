@@ -76,9 +76,7 @@
   "open.mac": "Décompressez et placez tarzanDNS dans Applications. L’app est signée et notarisée par Apple.",
   "open.windows": "Lancez le fichier. Quand SmartScreen s’affiche, choisissez Informations complémentaires, puis Exécuter quand même.",
   "open.linux": "Installez le paquet .deb, ou rendez le binaire exécutable et lancez-le. tarzanDNS nécessite systemd-resolved.",
-  "foot.updates": "Une fois par jour, l’application demande à tarzandns.eu si une nouvelle version existe. Elle n’envoie rien d’autre, sans compte ni télémétrie.",
   "foot.font": "Composé en Allo, de Josh Puckett.",
-  "foot.marks": "Les logos appartiennent à leurs propriétaires et servent à identifier les services cités.",
   "oss": "Open source",
   "oss.source": "Code source sur GitHub",
   "via.terminal": "Terminal",
@@ -90,5 +88,17 @@
   "term.windows": "Nécessite Scoop, un gestionnaire de paquets pour Windows.",
   "dl.button": "Télécharger pour {file}",
   "warn.unsigned": "Pas encore signé",
-  "dl.releases": "Toutes les versions"
+  "dl.releases": "Toutes les versions",
+  "privacy.title": "Confidentialité",
+  "privacy.app": "L’application",
+  "privacy.app.1": "Ni compte, ni télémétrie, ni statistiques, ni rapports de plantage.",
+  "privacy.app.2": "Vos requêtes partent, chiffrées, vers les résolveurs que vous avez choisis. Chacun voit votre adresse IP et les noms que vous demandez, et applique sa propre politique de journalisation.",
+  "privacy.app.2.link": "Voir le tableau.",
+  "privacy.app.3": "Au lancement, et quand vous mesurez les vitesses, elle envoie une requête de test pour example.com à chaque résolveur de la liste.",
+  "privacy.app.4": "Une fois par jour, elle récupère un fichier de version sur tarzandns.eu. La requête ne contient aucun identifiant.",
+  "privacy.app.5": "Sur votre ordinateur, elle enregistre les résolveurs et options choisis, ainsi que vos réglages DNS précédents pour pouvoir les rétablir. Les réponses sont mises en cache en mémoire et jamais écrites sur le disque.",
+  "privacy.site.1": "Ni cookies, ni statistiques, rien n’est chargé depuis d’autres sites.",
+  "privacy.site.2": "La fenêtre de démonstration garde sa langue dans le stockage local de votre navigateur.",
+  "privacy.site.3": "Cloudflare héberge le site, les téléchargements, install.sh et le fichier de version. Comme tout hébergeur, il voit votre adresse IP et ce que vous demandez. Il limite le nombre de requêtes qu’une adresse peut envoyer à /download/.",
+  "privacy.site.4": "Scoop et la page des versions téléchargent depuis GitHub."
 }

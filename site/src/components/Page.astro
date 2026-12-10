@@ -12,11 +12,14 @@ import { strings, langs, href, type Lang } from "../i18n";
 import Reaper from "./Reaper.astro";
 import Cards from "./Cards.astro";
 
+// Content passed in replaces the landing page's sections; path is that
+// page's address below the language root.
 const lang = Astro.props.lang as Lang;
+const { path = "", title } = Astro.props;
 const t = strings(lang);
 const [titleBefore, titleAfter] = t("hero.title").split("{flag}");
 const heroFlags = ["FR", "BE", "IT", "ES", "PT"];
-const url = "https://tarzandns.eu" + href(lang);
+const url = "https://tarzandns.eu" + href(lang) + path;
 
 const windowsLogo = "M0 0h11.4v11.4H0zM12.6 0H24v11.4H12.6zM0 12.6h11.4V24H0zM12.6 12.6H24V24H12.6z";
 // "15 MB · tarzanDNS-mac.zip", read from the file that will be served.
@@ -64,15 +67,15 @@ const rows = providers.map((p) => {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{t("meta.title")}</title>
+    <title>{title ?? t("meta.title")}</title>
     <meta name="description" content={t("meta.description")} />
-    <meta property="og:title" content={t("meta.title")} />
+    <meta property="og:title" content={title ?? t("meta.title")} />
     <meta property="og:description" content={t("meta.description")} />
     <meta property="og:url" content={url} />
     <meta property="og:type" content="website" />
     <link rel="canonical" href={url} />
-    {langs.map((l) => <link rel="alternate" hreflang={l} href={"https://tarzandns.eu" + href(l)} />)}
-    <link rel="alternate" hreflang="x-default" href="https://tarzandns.eu/" />
+    {langs.map((l) => <link rel="alternate" hreflang={l} href={"https://tarzandns.eu" + href(l) + path} />)}
+    <link rel="alternate" hreflang="x-default" href={"https://tarzandns.eu/" + path} />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preload" href="/fonts/Allo.woff2" as="font" type="font/woff2" crossorigin />
@@ -107,7 +110,7 @@ const rows = providers.map((p) => {
       </a>
       <nav aria-label="Language">
         {langs.map((l) => (
-          <a href={href(l)} hreflang={l} lang={l} aria-current={l === lang ? "true" : undefined} title={strings(l)("lang.name")}>{l.toUpperCase()}</a>
+          <a href={href(l) + path} hreflang={l} lang={l} aria-current={l === lang ? "true" : undefined} title={strings(l)("lang.name")}>{l.toUpperCase()}</a>
         ))}
       </nav>
       <a class="gh" href={repo} rel="noopener" title={t("oss.source")} aria-label={t("oss.source")}>
@@ -120,6 +123,7 @@ const rows = providers.map((p) => {
     </div>
 
     <main>
+      <slot>
       <section class="hero wrap">
         <h1>
           {titleBefore}<span class="flags" role="img" aria-label={t("hero.flagLabel")}>{heroFlags.map((cc) => (
@@ -205,7 +209,7 @@ const rows = providers.map((p) => {
         <Cards t={t} />
       </section>
 
-      <section class="wrap">
+      <section class="wrap" id="resolvers">
         <h2>{t("table.title")}</h2>
         <p class="lede">{t("table.sub")}</p>
         <div class="tablebox panel">
@@ -241,6 +245,7 @@ const rows = providers.map((p) => {
         </div>
         <p class="fine left">{t("table.note")}</p>
       </section>
+      </slot>
     </main>
 
     <footer class="foot">
@@ -252,13 +257,9 @@ const rows = providers.map((p) => {
           </a>
           <nav aria-label="Language">
             {langs.map((l) => (
-              <a href={href(l)} hreflang={l} lang={l} aria-current={l === lang ? "true" : undefined}>{strings(l)("lang.name")}</a>
+              <a href={href(l) + path} hreflang={l} lang={l} aria-current={l === lang ? "true" : undefined}>{strings(l)("lang.name")}</a>
             ))}
           </nav>
-        </div>
-        <div class="foot-grid">
-          <p>{t("foot.updates")}</p>
-          <p>{t("foot.marks")} {t("foot.font")}</p>
         </div>
         <div class="foot-base">
           <span class="made">
@@ -269,6 +270,8 @@ const rows = providers.map((p) => {
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d={siGithub.path} /></svg>
             {t("oss")} · {t("oss.source")}
           </a>
+          <a href={href(lang) + "privacy/"}>{t("privacy.title")}</a>
+          <span>{t("foot.font")}</span>
           <span>{t("dl.version", { v: version })}</span>
         </div>
       </div>
@@ -279,8 +282,9 @@ const rows = providers.map((p) => {
         // it; on small screens the still image stays.
         var nav = document.querySelector(".nav");
         addEventListener("scroll", function () { nav.classList.toggle("stuck", scrollY > 8); }, { passive: true });
-        var stage = document.getElementById("stage"), frame = stage.querySelector("iframe");
-        if (!matchMedia("(min-width: 760px)").matches) return;
+        var stage = document.getElementById("stage");
+        if (!stage || !matchMedia("(min-width: 760px)").matches) return;
+        var frame = stage.querySelector("iframe");
         var fit = function () { frame.style.transform = "scale(" + stage.clientWidth / 860 + ")"; };
         fit();
         new ResizeObserver(fit).observe(stage);
@@ -456,9 +460,7 @@ const rows = providers.map((p) => {
   .foot nav a { text-decoration: none; padding: 5px 10px; border-radius: 8px; }
   .foot nav a:hover { color: var(--ink); }
   .foot nav a[aria-current] { color: var(--ink); background: #fff; box-shadow: 0 0 0 1px var(--hair); }
-  .foot-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 48px; margin: 28px 0; padding: 24px 0; border-block: 1px solid var(--hair); }
-  .foot-grid p { margin: 0; max-width: 52ch; line-height: 1.55; }
-  .foot-base { display: flex; justify-content: space-between; align-items: center; gap: 16px; font-variation-settings: "ROND" 0; font-variant-numeric: tabular-nums; }
+  .foot-base { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 24px; margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--hair); font-variation-settings: "ROND" 0; font-variant-numeric: tabular-nums; }
   .made { display: flex; align-items: center; gap: 9px; color: var(--ink); font-weight: 650; font-variation-settings: "ROND" 50; }
   .made svg { width: 20px; height: 20px; }
 
@@ -466,7 +468,6 @@ const rows = providers.map((p) => {
     main > section { margin-top: 84px; }
     main > .hero { margin-top: 44px; }
     .events li { grid-template-columns: 1fr; gap: 2px; }
-    .foot-grid { grid-template-columns: 1fr; }
     .events li { padding: 14px 18px; }
     .tablebox.panel { border: 0; border-radius: 0; box-shadow: none; }
     th:first-child { padding-left: 0; }

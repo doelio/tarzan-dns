@@ -1,0 +1,36 @@
+---
+import Page from "./Page.astro";
+import { strings, href, type Lang } from "../i18n";
+
+const lang = Astro.props.lang as Lang;
+const t = strings(lang);
+---
+
+<Page lang={lang} path="privacy/" title={t("privacy.title") + " · tarzanDNS"}>
+  <section class="wrap privacy">
+    <h1>{t("privacy.title")}</h1>
+    <h2>{t("privacy.app")}</h2>
+    <ul>
+      <li>{t("privacy.app.1")}</li>
+      <li>{t("privacy.app.2")} <a href={href(lang) + "#resolvers"}>{t("privacy.app.2.link")}</a></li>
+      <li>{t("privacy.app.3")}</li>
+      <li>{t("privacy.app.4")}</li>
+      <li>{t("privacy.app.5")}</li>
+    </ul>
+    <h2>tarzandns.eu</h2>
+    <ul>
+      <li>{t("privacy.site.1")}</li>
+      <li>{t("privacy.site.2")}</li>
+      <li>{t("privacy.site.3")}</li>
+      <li>{t("privacy.site.4")}</li>
+    </ul>
+  </section>
+</Page>
+
+<style>
+  .privacy { margin-top: 56px; max-width: 720px; }
+  h1 { font-size: 40px; margin: 0; animation: none; }
+  h2 { font-size: 20px; margin: 32px 0 10px; }
+  ul { margin: 0; padding-left: 1.1em; color: var(--dim); }
+  li + li { margin-top: 6px; }
+</style>

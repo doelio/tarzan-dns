@@ -76,9 +76,7 @@
   "open.mac": "Pak het zip-bestand uit en zet tarzanDNS in Apps. De app is ondertekend en genotariseerd door Apple.",
   "open.windows": "Start het bestand. Verschijnt SmartScreen, kies dan Meer informatie en daarna Toch uitvoeren.",
   "open.linux": "Installeer het .deb-pakket, of maak de binary uitvoerbaar en start hem. tarzanDNS heeft systemd-resolved nodig.",
-  "foot.updates": "De app vraagt één keer per dag aan tarzandns.eu of er een nieuwere versie is. Verder stuurt hij niets, en er is geen account of telemetrie.",
   "foot.font": "Gezet in Allo van Josh Puckett.",
-  "foot.marks": "Logo's zijn van hun eigenaars en worden getoond om de genoemde diensten aan te duiden.",
   "oss": "Open source",
   "oss.source": "Broncode op GitHub",
   "via.terminal": "Terminal",
@@ -90,5 +88,17 @@
   "term.windows": "Vereist Scoop, een pakketbeheerder voor Windows.",
   "dl.button": "Download voor {file}",
   "warn.unsigned": "Nog niet ondertekend",
-  "dl.releases": "Alle releases"
+  "dl.releases": "Alle releases",
+  "privacy.title": "Privacy",
+  "privacy.app": "De app",
+  "privacy.app.1": "Geen account, telemetrie, statistieken of crashrapporten.",
+  "privacy.app.2": "Je DNS-verzoeken gaan versleuteld naar de resolvers die je hebt gekozen. Elke resolver ziet je IP-adres en de namen die je opvraagt, en past zijn eigen logbeleid toe.",
+  "privacy.app.2.link": "Bekijk de tabel.",
+  "privacy.app.3": "Bij het starten, en wanneer je snelheden meet, stuurt hij een testverzoek voor example.com naar elke resolver in de lijst.",
+  "privacy.app.4": "Eén keer per dag haalt hij een versiebestand op bij tarzandns.eu. Het verzoek bevat geen identificatie.",
+  "privacy.app.5": "Op je computer bewaart hij je gekozen resolvers en opties, en je vorige DNS-instellingen om ze terug te kunnen zetten. Antwoorden worden in het geheugen gecachet en nooit naar schijf geschreven.",
+  "privacy.site.1": "Geen cookies, geen statistieken, niets geladen van andere sites.",
+  "privacy.site.2": "Het demovenster bewaart zijn taal in de lokale opslag van je browser.",
+  "privacy.site.3": "Cloudflare host de site, de downloads, install.sh en het versiebestand. Zoals elke host ziet het je IP-adres en wat je opvraagt. Het beperkt hoeveel verzoeken één adres naar /download/ kan sturen.",
+  "privacy.site.4": "Scoop en de releasepagina downloaden van GitHub."
 }

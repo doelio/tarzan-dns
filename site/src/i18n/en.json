@@ -76,9 +76,7 @@
   "open.mac": "Unzip and move tarzanDNS to Applications. The build is signed and notarised by Apple.",
   "open.windows": "Run the file. When SmartScreen appears, choose More info, then Run anyway.",
   "open.linux": "Install the .deb package, or mark the binary as executable and run it. tarzanDNS needs systemd-resolved.",
-  "foot.updates": "The app asks tarzandns.eu once a day whether a newer version exists. It sends nothing else, and has no account or telemetry.",
   "foot.font": "Set in Allo by Josh Puckett.",
-  "foot.marks": "Logos belong to their owners and are shown to identify the services named.",
   "oss": "Open source",
   "oss.source": "Source on GitHub",
   "via.terminal": "Terminal",
@@ -90,5 +88,17 @@
   "term.windows": "Needs Scoop, a package manager for Windows.",
   "dl.button": "Download for {file}",
   "warn.unsigned": "Not signed yet",
-  "dl.releases": "All releases"
+  "dl.releases": "All releases",
+  "privacy.title": "Privacy",
+  "privacy.app": "The app",
+  "privacy.app.1": "No account, telemetry, analytics or crash reports.",
+  "privacy.app.2": "Your lookups go, encrypted, to the resolvers you picked. Each one sees your IP address and the names you look up, and applies its own logging policy.",
+  "privacy.app.2.link": "See the table.",
+  "privacy.app.3": "At launch, and when you measure speeds, it sends a test lookup for example.com to every resolver in the list.",
+  "privacy.app.4": "Once a day it fetches a version file from tarzandns.eu. The request carries no identifier.",
+  "privacy.app.5": "On your computer it saves your chosen resolvers and options, and your previous DNS settings so it can put them back. Answers are cached in memory and never written to disk.",
+  "privacy.site.1": "No cookies, no analytics, nothing loaded from other sites.",
+  "privacy.site.2": "The demo window keeps its language in your browser's local storage.",
+  "privacy.site.3": "Cloudflare hosts the site, the downloads, install.sh and the version file. Like any host, it sees your IP address and what you request. It limits how many requests one address can make to /download/.",
+  "privacy.site.4": "Scoop and the releases page download from GitHub."
 }

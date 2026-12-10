@@ -1,0 +1,10 @@
+---
+import Privacy from "../../components/Privacy.astro";
+import { langs } from "../../i18n";
+
+export function getStaticPaths() {
+  return langs.filter((l) => l !== "en").map((lang) => ({ params: { lang } }));
+}
+---
+
+<Privacy lang={Astro.params.lang} />
