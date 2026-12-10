@@ -557,6 +557,11 @@ func timeExchange(c *upstream.Client, proto string) (int, error) {
 	return ms, nil
 }
 
+// OpenReleases shows the release notes, newest first, in the browser.
+func (a *App) OpenReleases() {
+	wruntime.BrowserOpenURL(a.ctx, "https://github.com/doelio/tarzan-dns/releases")
+}
+
 func (a *App) OpenURL(url string) {
 	for _, p := range catalog.All() {
 		if p.Website == url {

@@ -55,6 +55,7 @@ writeFileSync(out + "/mock.js", `// Stand-in for the app's Go backend.
       return cat.flatMap((x) => x.variants.map((v) => ({ key: x.id + ":" + v.id, doh: v.doh ? ms[x.id] + 6 : -1, dot: v.dotHost ? ms[x.id] + 2 : -1, doq: v.doq ? ms[x.id] - 3 : -1, error: "" })));
     },
     OpenURL: async (url) => { window.open(url, "_blank", "noopener"); },
+    OpenReleases: async () => { window.open("https://github.com/doelio/tarzan-dns/releases", "_blank", "noopener"); },
     SetLanguage: async () => {},
     InstallUpdate: async () => {},
     ShowWindow: async () => {},

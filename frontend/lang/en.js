@@ -35,6 +35,7 @@ window.TZ_LANG.en = {
   "filter.strict": "strict lists",
   "update.available": "Update to {v}",
   "update.working": "Updating…",
+  "version.notes": "Version {v}: release notes",
   "eu": "Made in the EU",
   "notice.keepOne": "Keep at least one resolver while connected.",
   "notice.down": "{names} not answering. Using the others.",

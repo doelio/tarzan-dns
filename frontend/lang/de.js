@@ -34,6 +34,7 @@ window.TZ_LANG.de = {
   "filter.strict": "strenge Listen",
   "update.available": "Auf {v} aktualisieren",
   "update.working": "Aktualisiere…",
+  "version.notes": "Version {v}: Versionshinweise",
   "eu": "Entwickelt in der EU",
   "notice.keepOne": "Behalte mindestens einen Resolver, solange du verbunden bist.",
   "notice.down": "{names}: keine Antwort. Die anderen werden genutzt.",

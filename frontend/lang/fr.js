@@ -34,6 +34,7 @@ window.TZ_LANG.fr = {
   "filter.strict": "listes strictes",
   "update.available": "Mettre à jour vers {v}",
   "update.working": "Mise à jour…",
+  "version.notes": "Version {v} : notes de version",
   "eu": "Fabriqué dans l’UE",
   "notice.keepOne": "Gardez au moins un résolveur pendant la connexion.",
   "notice.down": "Pas de réponse de {names}. Les autres prennent le relais.",

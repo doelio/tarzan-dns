@@ -34,6 +34,7 @@ window.TZ_LANG.es = {
   "filter.strict": "listas estrictas",
   "update.available": "Actualizar a {v}",
   "update.working": "Actualizando…",
+  "version.notes": "Versión {v}: notas de la versión",
   "eu": "Hecho en la UE",
   "notice.keepOne": "Mantén al menos un resolutor mientras estés conectado.",
   "notice.down": "Sin respuesta de {names}. Se usan los demás.",

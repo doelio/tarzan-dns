@@ -34,6 +34,7 @@ window.TZ_LANG.nl = {
   "filter.strict": "strenge lijsten",
   "update.available": "Bijwerken naar {v}",
   "update.working": "Bijwerken…",
+  "version.notes": "Versie {v}: release-opmerkingen",
   "eu": "Gemaakt in de EU",
   "notice.keepOne": "Houd minstens één resolver zolang je verbonden bent.",
   "notice.down": "{names}: geen antwoord. De andere worden gebruikt.",

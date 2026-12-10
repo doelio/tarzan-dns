@@ -352,6 +352,11 @@
       $("tally").textContent = t("tally", { n: nf().format(s.queries), p: cached });
     }
 
+    const ver = $("ver");
+    ver.hidden = !status.version;
+    ver.textContent = status.version;
+    ver.title = t("version.notes", { v: status.version });
+    ver.setAttribute("aria-label", ver.title);
     const up = $("update");
     up.hidden = !status.update;
     if (status.update && !up.disabled) up.textContent = t("update.available", { v: status.update });
@@ -440,6 +445,7 @@
     b.addEventListener("click", () => { lang = code; localStorage.setItem("tz.lang", code); render(); });
     $("langs").appendChild(b);
   }
+  $("ver").addEventListener("click", () => api.OpenReleases());
   $("update").addEventListener("click", async () => {
     const up = $("update");
     up.disabled = true;

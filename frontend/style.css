@@ -163,6 +163,13 @@ svg { display: block; }
 }
 .foot { display: flex; align-items: center; gap: 10px; min-height: 22px; margin-top: 10px; }
 .foot .tally { flex: 1; }
+/* The version, as quiet as the mark beside it; it opens the release notes. */
+.ver {
+  flex: none; padding: 2px 0; border: 0; background: none; cursor: pointer;
+  color: var(--faint); font: inherit; font-size: 12px; font-variant-numeric: tabular-nums;
+  opacity: .7; transition: opacity .15s;
+}
+.ver:hover, .ver:focus-visible { opacity: 1; text-decoration: underline; text-underline-offset: 3px; }
 /* The mark, cut into the pane rather than printed on it. */
 .etch {
   width: 22px; height: 22px; flex: none;
