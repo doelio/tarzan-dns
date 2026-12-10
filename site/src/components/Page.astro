@@ -225,7 +225,6 @@ const rows = providers.map((p) => {
 
       <section class="wrap" id="resolvers">
         <h2>{t("table.title")}</h2>
-        <p class="lede">{t("table.sub")}</p>
         <div class="tablebox panel">
           <table>
             <thead>
@@ -285,7 +284,7 @@ const rows = providers.map((p) => {
             {t("oss")} · {t("oss.source")}
           </a>
           <a href={href(lang) + "privacy/"}>{t("privacy.title")}</a>
-          <span>{t("foot.font")}</span>
+          <span>{t("foot.font").split("{allo}")[0]}<a href="https://allo.joshpuckett.me/" rel="noopener">Allo</a>{t("foot.font").split("{allo}")[1]}</span>
           <span>{t("dl.version", { v: version })}</span>
         </div>
       </div>
@@ -322,7 +321,8 @@ const rows = providers.map((p) => {
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
   body {
-    margin: 0; background: #fff; color: var(--ink);
+    /* a faint paper grain, so the flat ground is not dead */
+    margin: 0; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .17 0 0 0 -.06'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E"); color: var(--ink);
     font: 17px/1.5 "Allo", system-ui, sans-serif;
     font-variation-settings: "ROND" 50;
     -webkit-font-smoothing: antialiased;
@@ -529,7 +529,7 @@ const rows = providers.map((p) => {
       --bg: #0b110d; --panel: #111813; --tint: #161e19; --well: #18211b;
       --pit: #060a07; --edge: rgba(232, 239, 233, .16);
     }
-    body { background: var(--bg); }
+    body { background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .2 0 0 0 -.065'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E"); }
     ::selection { background: rgba(88, 207, 127, .32); color: #fff; }
     :focus-visible { outline-color: var(--leaf); }
 
