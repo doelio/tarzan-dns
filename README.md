@@ -23,9 +23,9 @@ with it. Try it in the browser at [tarzandns.eu](https://tarzandns.eu).
 
 Or download a build from [tarzandns.eu](https://tarzandns.eu/#download) or the
 [releases page](https://github.com/doelio/tarzan-dns/releases/latest). The
-builds are not signed by Apple or Microsoft yet, so a downloaded copy shows a
-warning the first time; the site's Download tab says what to allow. On macOS
-the `curl` command avoids that warning.
+macOS build is signed and notarised by Apple. The Windows build is not signed
+by Microsoft yet, so SmartScreen warns the first time; the site's Download tab
+says what to allow.
 
 Linux needs systemd-resolved. The app updates itself: it checks tarzandns.eu
 once a day and verifies each update's Ed25519 signature. It has no account and

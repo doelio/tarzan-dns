@@ -166,6 +166,8 @@ const rows = providers.map((p) => {
                 </a>
                 {p.id === "linux" ? (
                   <p class="note">{t("open.linux")}{" "}<a href={downloads.linuxBinary} download>{t("dl.linuxBinary")}</a></p>
+                ) : p.id === "mac" ? (
+                  <p class="note">{t("open.mac")}</p>
                 ) : (
                   <div class="unsigned">
                     <b>{t("warn.unsigned")}</b>
