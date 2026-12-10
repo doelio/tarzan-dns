@@ -1,5 +1,6 @@
 #!/bin/sh
-# Builds the macOS app and installs the Icon Composer icon into the bundle.
+# Builds the macOS app, installs the Icon Composer icon into the bundle and
+# signs it (see the end of this file for the two variables that control that).
 set -e
 PATH=$PATH:$HOME/go/bin   # where "go install" puts the Wails CLI
 cd "$(dirname "$0")/.."
@@ -22,5 +23,28 @@ $PB -c "Set :CFBundleIconFile AppIcon" "$APP/Contents/Info.plist"
 $PB -c "Add :CFBundleIconName string AppIcon" "$APP/Contents/Info.plist" 2>/dev/null ||
   $PB -c "Set :CFBundleIconName AppIcon" "$APP/Contents/Info.plist"
 rm -rf "$OUT"
-codesign --force --deep -s - "$APP"
+
+# Signing. With MAC_SIGN_IDENTITY set to a "Developer ID Application: ..."
+# certificate in the keychain, the app is signed for distribution; with
+# MAC_NOTARY_PROFILE also set (a profile saved by "xcrun notarytool
+# store-credentials"), Apple notarises it and the ticket is stapled on, so
+# it opens without a Gatekeeper warning. Without either it gets an ad-hoc
+# signature, which Apple Silicon needs to run it at all.
+if [ -n "$MAC_SIGN_IDENTITY" ]; then
+  codesign --force --options runtime --timestamp -s "$MAC_SIGN_IDENTITY" "$APP"
+  codesign --verify --strict --verbose=2 "$APP"
+  if [ -n "$MAC_NOTARY_PROFILE" ]; then
+    ZIP=$(mktemp -d)/tarzanDNS.zip
+    ditto -c -k --keepParent "$APP" "$ZIP"
+    xcrun notarytool submit "$ZIP" --keychain-profile "$MAC_NOTARY_PROFILE" --wait
+    xcrun stapler staple "$APP"
+    spctl --assess --type execute --verbose=2 "$APP"
+    rm -rf "$(dirname "$ZIP")"
+  else
+    echo "MAC_NOTARY_PROFILE is not set: signed but not notarised, macOS will still warn."
+  fi
+else
+  codesign --force --deep -s - "$APP"
+  echo "MAC_SIGN_IDENTITY is not set: ad-hoc signature only."
+fi
 echo "Built $APP"

@@ -83,5 +83,19 @@ repository. Back it up: without it no installed copy accepts another update,
 and whoever has it can ship code to all of them. `go run ./cmd/updatecheck`
 verifies the live manifest and download the way an installed copy would.
 
-The builds carry no Apple or Microsoft signature yet, so both systems warn
+### Signing the macOS build
+
+`scripts/build-mac.sh` signs with a Developer ID certificate and notarises
+when these are set, and falls back to an ad-hoc signature when they are not:
+
+    export MAC_SIGN_IDENTITY="Developer ID Application: Name (TEAMID)"
+    export MAC_NOTARY_PROFILE=tarzandns
+
+One-time setup on the release machine: create the certificate in Xcode
+(Settings, Accounts, Manage Certificates, add "Developer ID Application"),
+then save notarisation credentials with
+`xcrun notarytool store-credentials tarzandns --apple-id you@example.com --team-id TEAMID`
+(it asks for an app-specific password from account.apple.com).
+
+The Windows build carries no Microsoft signature yet, so SmartScreen warns
 before first launch of a downloaded copy.
