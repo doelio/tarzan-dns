@@ -91,11 +91,16 @@ when these are set, and falls back to an ad-hoc signature when they are not:
     export MAC_SIGN_IDENTITY="Developer ID Application: Name (TEAMID)"
     export MAC_NOTARY_PROFILE=tarzandns
 
-One-time setup on the release machine: create the certificate in Xcode
-(Settings, Accounts, Manage Certificates, add "Developer ID Application"),
-then save notarisation credentials with
-`xcrun notarytool store-credentials tarzandns --apple-id you@example.com --team-id TEAMID`
-(it asks for an app-specific password from account.apple.com).
+One-time setup on the release machine: a "Developer ID Application"
+certificate and its private key in a keychain `codesign` can use, and
+notarisation credentials saved with `xcrun notarytool store-credentials
+tarzandns` (either an App Store Connect API key via `--key`, `--key-id` and
+`--issuer`, or `--apple-id`, `--team-id` and an app-specific password).
+
+On the current release machine the key sits in a dedicated keychain in
+`~/.config/tarzandns-release/`, and `. ~/.config/tarzandns-release/mac-signing.env`
+unlocks it and sets the variables. Back that directory up with the update
+key; none of it belongs in the repository.
 
 The Windows build carries no Microsoft signature yet, so SmartScreen warns
 before first launch of a downloaded copy.
