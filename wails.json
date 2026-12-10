@@ -7,7 +7,7 @@
   "wailsjsdir": "./build/wailsjs",
   "info": {
     "productName": "tarzanDNS",
-    "productVersion": "0.2.1",
+    "productVersion": "0.2.2",
     "comments": "Encrypted DNS through European resolvers"
   }
 }
