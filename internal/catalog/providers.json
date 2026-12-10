@@ -1,0 +1,287 @@
+[
+  {
+    "id": "dnssb",
+    "name": "DNS.SB",
+    "country": "Germany",
+    "cc": "DE",
+    "website": "https://dns.sb/",
+    "logging": "States no logging; DNSSEC enabled.",
+    "variants": [
+      {
+        "id": "unfiltered",
+        "name": "Unfiltered",
+        "filters": [],
+        "doh": "https://doh.dns.sb/dns-query",
+        "dotHost": "dot.sb",
+        "bootstrap": ["185.222.222.222", "45.11.45.11", "2a09::", "2a11::"]
+      }
+    ]
+  },
+  {
+    "id": "dnsforge",
+    "name": "dnsforge",
+    "country": "Germany",
+    "cc": "DE",
+    "website": "https://dnsforge.de/",
+    "logging": "States no logging; query log disabled.",
+    "variants": [
+      {
+        "id": "normal",
+        "name": "Normal",
+        "filters": ["ads", "trackers", "malware"],
+        "doh": "https://dnsforge.de/dns-query",
+        "dotHost": "dnsforge.de",
+        "doq": "dnsforge.de:853",
+        "bootstrap": ["49.12.67.122", "91.99.154.175", "176.9.93.198", "176.9.1.117", "2a01:4f8:c013:29d::122", "2a01:4f8:c010:8c35::175"]
+      },
+      {
+        "id": "clean",
+        "name": "Clean",
+        "filters": ["ads", "trackers", "malware", "family"],
+        "doh": "https://clean.dnsforge.de/dns-query",
+        "dotHost": "clean.dnsforge.de",
+        "doq": "clean.dnsforge.de:853",
+        "bootstrap": ["49.12.223.2", "49.12.43.208", "2a01:4f8:c17:4fbc::2", "2a01:4f8:c012:ed89::208"]
+      },
+      {
+        "id": "hard",
+        "name": "Hard",
+        "filters": ["ads", "trackers", "malware", "strict"],
+        "doh": "https://hard.dnsforge.de/dns-query",
+        "dotHost": "hard.dnsforge.de",
+        "doq": "hard.dnsforge.de:853",
+        "bootstrap": ["49.12.222.213", "88.198.122.154", "2a01:4f8:c17:2c61::213", "2a01:4f8:c013:5ec0::154"]
+      },
+      {
+        "id": "blank",
+        "name": "Blank",
+        "filters": [],
+        "doh": "https://blank.dnsforge.de/dns-query",
+        "dotHost": "blank.dnsforge.de",
+        "doq": "blank.dnsforge.de:853",
+        "bootstrap": ["138.199.149.249", "78.47.71.194", "2a01:4f8:c17:7aa5::249", "2a01:4f8:c013:aae9::194"]
+      }
+    ]
+  },
+  {
+    "id": "ledns",
+    "name": "le_dns",
+    "country": "France",
+    "cc": "FR",
+    "website": "https://ledns.eu/",
+    "logging": "Routine query logging disabled; some data kept for troubleshooting and abuse prevention.",
+    "variants": [
+      {
+        "id": "unfiltered",
+        "name": "Unfiltered",
+        "filters": [],
+        "doh": "https://ledns.eu/dns-query",
+        "dotHost": "ledns.eu",
+        "doq": "ledns.eu:8853",
+        "bootstrap": ["51.75.96.82", "51.89.95.33", "151.115.80.165"]
+      }
+    ]
+  },
+  {
+    "id": "adguard",
+    "name": "AdGuard DNS",
+    "country": "Cyprus",
+    "cc": "CY",
+    "website": "https://adguard-dns.io/en/public-dns.html",
+    "logging": "No logging statement on the public DNS page.",
+    "variants": [
+      {
+        "id": "default",
+        "name": "Default",
+        "filters": ["ads", "trackers"],
+        "doh": "https://dns.adguard-dns.com/dns-query",
+        "dotHost": "dns.adguard-dns.com",
+        "doq": "dns.adguard-dns.com:853",
+        "bootstrap": ["94.140.14.14", "94.140.15.15", "2a10:50c0::ad1:ff", "2a10:50c0::ad2:ff"]
+      },
+      {
+        "id": "unfiltered",
+        "name": "Non-filtering",
+        "filters": [],
+        "doh": "https://unfiltered.adguard-dns.com/dns-query",
+        "dotHost": "unfiltered.adguard-dns.com",
+        "doq": "unfiltered.adguard-dns.com:853",
+        "bootstrap": ["94.140.14.140", "94.140.14.141", "2a10:50c0::1:ff", "2a10:50c0::2:ff"]
+      },
+      {
+        "id": "family",
+        "name": "Family",
+        "filters": ["ads", "trackers", "family"],
+        "doh": "https://family.adguard-dns.com/dns-query",
+        "dotHost": "family.adguard-dns.com",
+        "doq": "family.adguard-dns.com:853",
+        "bootstrap": ["94.140.14.15", "94.140.15.16", "2a10:50c0::bad1:ff", "2a10:50c0::bad2:ff"]
+      }
+    ]
+  },
+  {
+    "id": "dnsbunker",
+    "name": "DNSBunker",
+    "country": "Germany",
+    "cc": "DE",
+    "website": "https://dnsbunker.org/",
+    "logging": "States no query logs. Encrypted DNS only.",
+    "variants": [
+      {
+        "id": "default",
+        "name": "Default",
+        "filters": ["ads", "trackers", "malware"],
+        "doh": "https://dnsbunker.org/dns-query",
+        "dotHost": "dnsbunker.org",
+        "doq": "dnsbunker.org:853",
+        "bootstrap": ["185.250.250.61", "2a0a:51c1:a:ea::"]
+      }
+    ]
+  },
+  {
+    "id": "appliedprivacy",
+    "name": "Applied Privacy",
+    "country": "Austria",
+    "cc": "AT",
+    "website": "https://applied-privacy.net/services/dns/",
+    "logging": "See the operator's privacy policy. Encrypted DNS only; DoH is best-effort.",
+    "variants": [
+      {
+        "id": "unfiltered",
+        "name": "Unfiltered",
+        "filters": [],
+        "doh": "https://doh.applied-privacy.net/query",
+        "dotHost": "dot1.applied-privacy.net",
+        "bootstrap": ["146.255.56.98", "2a02:1b8:10:234::2"]
+      }
+    ]
+  },
+  {
+    "id": "ffmuc",
+    "name": "FFMUC",
+    "country": "Germany",
+    "cc": "DE",
+    "website": "https://dns-setup.ffmuc.net/",
+    "logging": "States no query logging; short-lived technical logs with shortened IPs.",
+    "variants": [
+      {
+        "id": "unfiltered",
+        "name": "Unfiltered",
+        "filters": [],
+        "doh": "https://doh.ffmuc.net/dns-query",
+        "dotHost": "dot.ffmuc.net",
+        "doq": "doq.ffmuc.net:853",
+        "bootstrap": ["5.1.66.255", "185.150.99.255", "2001:678:e68:f000::", "2001:678:ed0:f000::"]
+      }
+    ]
+  },
+  {
+    "id": "digitalcourage",
+    "name": "Digitalcourage",
+    "country": "Germany",
+    "cc": "DE",
+    "website": "https://digitalcourage.de/support/zensurfreier-dns-server",
+    "logging": "States no logging except on errors, without client IP. DNS-over-TLS only.",
+    "variants": [
+      {
+        "id": "unfiltered",
+        "name": "Unfiltered",
+        "filters": [],
+        "dotHost": "dns3.digitalcourage.de",
+        "bootstrap": ["5.9.164.112", "2a01:4f8:251:554::2"]
+      }
+    ]
+  },
+  {
+    "id": "dns4eu",
+    "name": "DNS4EU",
+    "country": "Czechia",
+    "cc": "CZ",
+    "website": "https://www.joindns4.eu/for-public",
+    "logging": "Client IP anonymised before logging. Rate-limited; meant for individuals.",
+    "caveat": "Court-ordered domain blocks apply to every variant, including Unfiltered.",
+    "caveatShort": "Court-ordered blocks apply",
+    "variants": [
+      {
+        "id": "protective",
+        "name": "Protective",
+        "filters": ["malware"],
+        "doh": "https://protective.joindns4.eu/dns-query",
+        "dotHost": "protective.joindns4.eu",
+        "bootstrap": ["86.54.11.1", "86.54.11.201", "2a13:1001::86:54:11:1", "2a13:1001::86:54:11:201"]
+      },
+      {
+        "id": "child",
+        "name": "Protective + child",
+        "filters": ["malware", "family"],
+        "doh": "https://child.joindns4.eu/dns-query",
+        "dotHost": "child.joindns4.eu",
+        "bootstrap": ["86.54.11.12", "86.54.11.212", "2a13:1001::86:54:11:12", "2a13:1001::86:54:11:212"]
+      },
+      {
+        "id": "noads",
+        "name": "Protective + no ads",
+        "filters": ["malware", "ads"],
+        "doh": "https://noads.joindns4.eu/dns-query",
+        "dotHost": "noads.joindns4.eu",
+        "bootstrap": ["86.54.11.13", "86.54.11.213", "2a13:1001::86:54:11:13", "2a13:1001::86:54:11:213"]
+      },
+      {
+        "id": "child-noads",
+        "name": "Protective + child + no ads",
+        "filters": ["malware", "family", "ads"],
+        "doh": "https://child-noads.joindns4.eu/dns-query",
+        "dotHost": "child-noads.joindns4.eu",
+        "bootstrap": ["86.54.11.11", "86.54.11.211", "2a13:1001::86:54:11:11", "2a13:1001::86:54:11:211"]
+      },
+      {
+        "id": "unfiltered",
+        "name": "Unfiltered",
+        "filters": [],
+        "doh": "https://unfiltered.joindns4.eu/dns-query",
+        "dotHost": "unfiltered.joindns4.eu",
+        "bootstrap": ["86.54.11.100", "86.54.11.200", "2a13:1001::86:54:11:100", "2a13:1001::86:54:11:200"]
+      }
+    ]
+  },
+  {
+    "id": "nksc",
+    "name": "NKSC DNS užkarda",
+    "country": "Lithuania",
+    "cc": "LT",
+    "website": "https://www.nksc.lt/uzkarda.html",
+    "logging": "No logging statement found. Offered to internet users in Lithuania.",
+    "caveat": "Also blocks domains under Lithuanian court and regulator orders.",
+    "caveatShort": "Court-ordered blocks apply",
+    "variants": [
+      {
+        "id": "default",
+        "name": "Default",
+        "filters": ["malware"],
+        "doh": "https://doh.domreg.lt/dns-query",
+        "dotHost": "doh.domreg.lt",
+        "bootstrap": ["91.207.154.1", "91.207.155.1"]
+      }
+    ]
+  },
+  {
+    "id": "certlv",
+    "name": "CERT.LV DNS ugunsmūris",
+    "country": "Latvia",
+    "cc": "LV",
+    "website": "https://dnsmuris.lv/",
+    "logging": "CERT.LV receives the IPs that requested listed malicious domains.",
+    "caveat": "Also applies Latvian regulator blocklists (media, gambling, consumer protection). The encrypted hostname doh.lv comes from the server's certificate, not the provider's documentation.",
+    "caveatShort": "Regulator blocklists apply",
+    "variants": [
+      {
+        "id": "default",
+        "name": "Default",
+        "filters": ["malware"],
+        "doh": "https://doh.lv/dns-query",
+        "dotHost": "doh.lv",
+        "bootstrap": ["91.198.156.20", "2001:678:84::"]
+      }
+    ]
+  }
+]

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>tarzanDNS</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app" id="app" data-state="off">
+
+    <aside class="control">
+      <div class="hero">
+        <button class="switch big" id="toggle" type="button" role="switch" aria-checked="false" aria-label="Encrypted DNS">
+          <span class="knob"></span>
+        </button>
+        <h1 id="state">Not connected</h1>
+        <p class="via" id="via"></p>
+      </div>
+      <p class="notice" id="notice" hidden></p>
+      <button class="update" id="update" type="button" hidden></button>
+      <footer class="foot">
+        <svg class="etch" viewBox="212 212 600 600" aria-hidden="true">
+          <g fill="none" stroke="currentColor" stroke-width="88" stroke-linecap="round"><path d="M286 338Q512 282 738 338"/><path d="M512 316C512 470 462 566 498 748"/></g>
+          <path fill="currentColor" d="M540 486C580 398 688 380 762 432 736 528 626 556 540 486ZM454 626C400 560 302 566 254 630 298 706 400 712 454 626Z"/>
+        </svg>
+        <p class="tally" id="tally" hidden></p>
+        <svg class="eu" id="eu" viewBox="0 0 24 24" role="img"><g fill="currentColor" id="eu-stars"></g></svg>
+      </footer>
+    </aside>
+
+    <main class="pane">
+      <section class="view" id="list-view">
+        <header class="bar">
+          <h2 id="title">Resolvers</h2>
+          <button class="round" id="options" type="button" aria-label="Options" aria-haspopup="true" aria-expanded="false">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h7M14 6h3M3 14h3M10 14h7"/><circle cx="12" cy="6" r="2"/><circle cx="8" cy="14" r="2"/></svg>
+          </button>
+        </header>
+        <div class="scroll" id="scroll">
+          <h3 id="used-title">In use</h3>
+          <ul class="group" id="used"></ul>
+          <h3 id="rest-title">Available</h3>
+          <ul class="group" id="rest"></ul>
+        </div>
+
+        <div class="menu" id="menu" hidden>
+          <p data-t="opt.use">Use</p>
+          <div class="seg" data-setting="mode">
+            <button type="button" data-value="priority" data-t="opt.inOrder">In order</button>
+            <button type="button" data-value="fastest" data-t="opt.fastest">Fastest</button>
+          </div>
+          <p data-t="opt.protocol">Protocol</p>
+          <div class="seg" data-setting="protocol">
+            <button type="button" data-value="auto" data-t="opt.auto">Auto</button>
+            <button type="button" data-value="DoH">HTTPS</button>
+            <button type="button" data-value="DoT">TLS</button>
+            <button type="button" data-value="DoQ">QUIC</button>
+          </div>
+          <p data-t="opt.language">Language</p>
+          <div class="seg" id="langs"></div>
+          <button type="button" class="menu-action" id="probe">Test speeds</button>
+        </div>
+      </section>
+
+      <section class="view detail" id="detail-view" hidden>
+        <header class="bar">
+          <button class="back" id="back" type="button">
+            <svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2 2 10l8 8"/></svg><span id="back-label">Resolvers</span>
+          </button>
+        </header>
+        <div class="scroll" id="detail"></div>
+      </section>
+    </main>
+  </div>
+  <script src="lang/en.js"></script>
+  <script src="lang/fr.js"></script>
+  <script src="lang/es.js"></script>
+  <script src="lang/nl.js"></script>
+  <script src="lang/de.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

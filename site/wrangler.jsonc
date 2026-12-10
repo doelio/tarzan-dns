@@ -1,0 +1,14 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "tarzandns-site",
+  "account_id": "aec64586d4d04a644f4f9b8225d7ca28",
+  "compatibility_date": "2026-11-01",
+  // Static files only, on purpose: there is no Worker script, so no request
+  // can run billable code however many arrive. The redirects from www and
+  // from http are zone rules (see README), not code.
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  },
+  "routes": [{ "pattern": "tarzandns.eu", "custom_domain": true }]
+}

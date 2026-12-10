@@ -1,0 +1,23 @@
+{
+  "version": "0.2.0",
+  "artifacts": {
+    "darwin": {
+      "url": "https://tarzandns.eu/download/tarzanDNS-mac.zip",
+      "sha256": "6eece573551c78be866e32e8edca26910da885cf318dee2d58d11fafaccd4d30",
+      "size": 15381541,
+      "sig": "O1CsrvZM0aEq0tz9Ys0gcZ9m/lMUSaCb9dfJzNhrPNRhZZUpQ7t941d5VUNmv/fBRPOTPfn1aKwREyqVOR+QAw=="
+    },
+    "linux-amd64": {
+      "url": "https://tarzandns.eu/download/tarzanDNS-linux-amd64",
+      "sha256": "1b2e77123cfc299f69743d0aaf74b4ee82e90c82ce0aa2fa2005dbccf7473781",
+      "size": 14646248,
+      "sig": "LIcUnkrrmE/snnO9W8J85FOvtUKjaE/28qIdA5MVztDJaLj0aosLRB4eHhT0sH3AL3XIz8uNy2Aex6EHgxTJAQ=="
+    },
+    "windows-amd64": {
+      "url": "https://tarzandns.eu/download/tarzanDNS-windows.exe",
+      "sha256": "2b0c6d34d16747b0721fc27e0f8e35ae24ed482ad52a603d897a4701d0bdb32f",
+      "size": 15782400,
+      "sig": "++DnKH5Z5OIzl5R91FduVapOIhgM1QbiEB4OqQZSj7x+GPaiyTYOv5eVKc+KKQYvaHoG3pYqF52zhMd2jJmfDg=="
+    }
+  }
+}

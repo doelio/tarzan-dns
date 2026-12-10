@@ -1,0 +1,119 @@
+---
+// The corridor of doors: one resolver gone per door, the next being knocked on.
+import { siCisco, siQuad9, siCloudflare } from "simple-icons";
+import { flags } from "../flags";
+
+const { alt, next, knock } = Astro.props;
+const doors = [
+  { x: 60, name: "OpenDNS", year: "2024", cc: "FR", icon: siCisco, gone: true },
+  { x: 280, name: "Quad9", year: "2026", cc: "FR", icon: siQuad9, gone: true },
+  { x: 560, name: "1.1.1.1", year: "2027", cc: "BE", icon: siCloudflare, gone: false },
+  { x: 780, name: next, year: "", cc: "", icon: null, gone: false },
+];
+---
+
+<div class="scene">
+  <svg viewBox="0 0 980 440" role="img" aria-label={alt}>
+    <defs>
+      <clipPath id="round"><circle cx="12" cy="12" r="12"></circle></clipPath>
+      <linearGradient id="cloak" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#2a2f2c"></stop><stop offset="1" stop-color="#0b0d0c"></stop>
+      </linearGradient>
+    </defs>
+
+    <rect x="0" y="372" width="980" height="2" fill="#0c1a12" opacity=".12"></rect>
+
+    {doors.map((d) => (
+      <g transform={`translate(${d.x} 0)`} class={d.gone ? "door gone" : d.icon ? "door live" : "door unknown"}>
+        {d.cc && (
+          <g transform="translate(58 62)">
+            <g clip-path="url(#round)" set:html={flags[d.cc]} />
+            <circle cx="12" cy="12" r="11.5" fill="none" stroke="#0c1a12" stroke-opacity=".15" />
+          </g>
+        )}
+        <rect x="0" y="100" width="140" height="272" rx="6" fill="#e9eee9" />
+        {d.gone ? (
+          <>
+            <rect x="8" y="108" width="124" height="264" fill="#0b0d0c" />
+            <path d="M8 108 L96 126 L96 372 L8 372Z" fill="#c9d1ca" />
+            <path d="M8 108 L96 126 L96 372 L8 372Z" fill="none" stroke="#0c1a12" stroke-opacity=".18" />
+            <g transform="translate(30 176) skewY(11)">
+              <rect width="46" height="46" rx="9" fill="#fff" />
+              <svg x="9" y="9" width="28" height="28" viewBox="0 0 24 24"><path d={d.icon.path} fill={`#${d.icon.hex}`} /></svg>
+              <path d="M-4 6 50 40M-4 18 50 52M8 -4 56 28" stroke="#d43d2a" stroke-width="3.5" stroke-linecap="round" />
+            </g>
+            <path d="M92 372c4-9 26-12 44-8 20 4 40 2 52 8 6 4-2 12-20 13-30 2-70 3-92-1-10-2-12-8-8-12Z" fill="#d43d2a" transform="translate(-40 0)" />
+          </>
+        ) : (
+          <g class="leaf">
+            <rect x="8" y="108" width="124" height="264" rx="3" fill="#fff" stroke="#0c1a12" stroke-opacity=".16" />
+            <circle cx="118" cy="246" r="5" fill="#0c1a12" opacity=".55" />
+            {d.icon ? (
+              <>
+                <rect x="42" y="150" width="56" height="56" rx="11" fill="#fff" stroke="#0c1a12" stroke-opacity=".12" />
+                <svg x="52" y="160" width="36" height="36" viewBox="0 0 24 24"><path d={d.icon.path} fill={`#${d.icon.hex}`} /></svg>
+              </>
+            ) : (
+              <text x="70" y="206" text-anchor="middle" class="q">?</text>
+            )}
+          </g>
+        )}
+        <text x="70" y="404" text-anchor="middle" class="name">{d.name}</text>
+        {d.year && <text x="70" y="426" text-anchor="middle" class="year">{d.year}</text>}
+      </g>
+    ))}
+
+    <!-- the visitor -->
+    <g class="reaper" transform="translate(446 0)">
+      <g class="scythe">
+        <path d="M22 372 8 96" stroke="#6b4a2b" stroke-width="7" stroke-linecap="round" />
+        <path d="M6 98C38 60 96 58 136 96 96 82 50 86 12 112Z" fill="#cfd6d1" stroke="#0c1a12" stroke-opacity=".35" />
+      </g>
+      <path d="M58 132c-26 4-40 30-40 60 0 50-12 120-22 180h120c-6-60-12-120-14-176-2-34-16-62-44-64Z" fill="url(#cloak)" />
+      <path d="M-4 372l10-8 10 8 10-8 10 8 10-8 10 8 10-8 10 8 10-8 10 8 10-8 10 8Z" fill="#fff" />
+      <path d="M58 126c-22 0-34 18-34 40 0 18 10 30 22 34 8 3 18 3 26 0 12-5 20-16 20-34 0-22-12-40-34-40Z" fill="#141716" />
+      <ellipse cx="62" cy="168" rx="17" ry="22" fill="#000" />
+      <circle cx="56" cy="164" r="2.6" fill="#d43d2a" /><circle cx="70" cy="164" r="2.6" fill="#d43d2a" />
+      <g class="arm">
+        <path d="M70 212c14-6 28-12 44-14" stroke="#1d211f" stroke-width="20" stroke-linecap="round" fill="none" />
+        <circle cx="118" cy="197" r="7" fill="#e8e6dc" />
+      </g>
+      <g class="knock" stroke="#0c1a12" stroke-width="3" stroke-linecap="round" opacity="0">
+        <path d="M132 176l10-10M138 194h14M132 212l10 10" />
+      </g>
+      <text x="150" y="150" class="kk">{knock}</text>
+    </g>
+  </svg>
+</div>
+
+<style>
+  .scene { overflow-x: auto; margin: 0 -24px; padding: 0 24px; }
+  svg { display: block; width: 100%; min-width: 660px; height: auto; }
+  .name { font-size: 19px; font-weight: 650; fill: #0c1a12; }
+  .year { font-size: 15px; fill: #5c6a62; font-variant-numeric: tabular-nums; }
+  .q { font-size: 64px; font-weight: 700; fill: #0c1a12; opacity: .22; }
+  .unknown .name { fill: #d43d2a; }
+  .kk { font-size: 15px; font-weight: 600; fill: #0c1a12; opacity: 0; font-style: italic; }
+
+  .arm { transform-origin: 70px 212px; animation: knock 2.6s infinite; }
+  .knock, .kk { animation: rap 2.6s infinite; }
+  .live .leaf { animation: shake 2.6s infinite; }
+  .scythe { transform-origin: 22px 372px; animation: sway 5.2s ease-in-out infinite; }
+  @keyframes knock {
+    0%, 10%, 20%, 30%, 100% { transform: rotate(0); }
+    5%, 15%, 25% { transform: rotate(-16deg); }
+  }
+  @keyframes rap {
+    0%, 8%, 34%, 100% { opacity: 0; }
+    10%, 30% { opacity: 1; }
+  }
+  @keyframes shake {
+    0%, 9%, 13%, 19%, 23%, 29%, 33%, 100% { transform: translateX(0); }
+    11%, 21%, 31% { transform: translateX(2px); }
+  }
+  @keyframes sway { 0%, 100% { transform: rotate(-1.5deg); } 50% { transform: rotate(1.5deg); } }
+  @media (prefers-reduced-motion: reduce) {
+    .arm, .knock, .kk, .live .leaf, .scythe { animation: none; }
+    .knock, .kk { opacity: 1; }
+  }
+</style>

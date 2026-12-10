@@ -1,0 +1,13 @@
+{
+  "$schema": "https://wails.io/schemas/config.v2.json",
+  "name": "tarzanDNS",
+  "outputfilename": "tarzanDNS",
+  "frontend:install": "",
+  "frontend:build": "",
+  "wailsjsdir": "./build/wailsjs",
+  "info": {
+    "productName": "tarzanDNS",
+    "productVersion": "0.2.0",
+    "comments": "Encrypted DNS through European resolvers"
+  }
+}

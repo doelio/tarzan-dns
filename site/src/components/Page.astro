@@ -1,0 +1,460 @@
+---
+import { statSync } from "node:fs";
+import { Image } from "astro:assets";
+import { siApple, siLinux, siGithub } from "simple-icons";
+import icon from "../assets/icon.png";
+import app from "../assets/app.png";
+import providers from "../../../internal/catalog/providers.json";
+import { flags, euStars } from "../flags";
+import { downloads, version, repo } from "../config";
+import { meta, events } from "../resolvers";
+import { strings, langs, href, type Lang } from "../i18n";
+import Reaper from "./Reaper.astro";
+import Cards from "./Cards.astro";
+
+const lang = Astro.props.lang as Lang;
+const t = strings(lang);
+const [titleBefore, titleAfter] = t("hero.title").split("{flag}");
+const heroFlags = ["FR", "BE", "IT", "ES", "PT"];
+const url = "https://tarzandns.eu" + href(lang);
+
+const windowsLogo = "M0 0h11.4v11.4H0zM12.6 0H24v11.4H12.6zM0 12.6h11.4V24H0zM12.6 12.6H24V24H12.6z";
+// "15 MB · tarzanDNS-mac.zip", read from the file that will be served.
+const fileInfo = (url: string) => {
+  let size = "";
+  try { size = Math.round(statSync("public" + url).size / 1e6) + " MB · "; } catch {}
+  return size + url.split("/").pop();
+};
+// One sentence per step.
+const steps = (text: string) => text.split(/(?<=[.!?])\s+(?=\p{Lu}|tarzanDNS)/u);
+const platforms = [
+  { id: "mac", name: "macOS", url: downloads.mac, logo: siApple.path },
+  { id: "windows", name: "Windows", url: downloads.windows, logo: windowsLogo },
+  { id: "linux", name: "Linux", url: downloads.linux, logo: siLinux.path },
+].map((p) => ({ ...p, file: fileInfo(p.url), steps: steps(t("open." + p.id)) }));
+
+const rows = providers.map((p) => {
+  const m = meta[p.id];
+  const kinds = [...new Set(p.variants.flatMap((v) => v.filters))].filter((f) => f !== "strict");
+  const open = p.variants.some((v) => v.filters.length === 0);
+  return {
+    ...p,
+    m,
+    protocols: [
+      ["HTTPS", p.variants.some((v) => v.doh)],
+      ["TLS", p.variants.some((v) => v.dotHost)],
+      ["QUIC", p.variants.some((v) => v.doq)],
+    ] as [string, boolean][],
+    filterMode: kinds.length === 0 ? "none" : open ? "optional" : "always",
+    filterList: kinds.map((k) => t("filter." + k)).join(", "),
+  };
+});
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{t("meta.title")}</title>
+    <meta name="description" content={t("meta.description")} />
+    <meta property="og:title" content={t("meta.title")} />
+    <meta property="og:description" content={t("meta.description")} />
+    <meta property="og:url" content={url} />
+    <meta property="og:type" content="website" />
+    <link rel="canonical" href={url} />
+    {langs.map((l) => <link rel="alternate" hreflang={l} href={"https://tarzandns.eu" + href(l)} />)}
+    <link rel="alternate" hreflang="x-default" href="https://tarzandns.eu/" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href="/fonts/Allo.woff2" as="font" type="font/woff2" crossorigin />
+    <script is:inline>
+      (function () {
+        var p = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "";
+        var os = /mac/i.test(p) ? "mac" : /win/i.test(p) ? "windows" : /linux|x11/i.test(p) ? "linux" : "";
+        if (/iphone|ipad|android/i.test(navigator.userAgent)) os = "";
+        document.documentElement.dataset.os = os;
+      })();
+    </script>
+  </head>
+  <body>
+    <div class="navbar">
+    <header class="nav wrap">
+      <a class="brand" href={href(lang)}>
+        <Image src={icon} alt="" width={34} height={34} densities={[1, 2, 3]} loading="eager" />
+        <span>tarzanDNS</span>
+      </a>
+      <nav aria-label="Language">
+        {langs.map((l) => (
+          <a href={href(l)} hreflang={l} lang={l} aria-current={l === lang ? "true" : undefined} title={strings(l)("lang.name")}>{l.toUpperCase()}</a>
+        ))}
+      </nav>
+      <a class="gh" href={repo} rel="noopener" title={t("oss.source")} aria-label={t("oss.source")}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={siGithub.path} /></svg>
+      </a>
+      <span class="eu" title={t("eu")}>
+        <svg viewBox="0 0 24 24" role="img" aria-label={t("eu")}><circle cx="12" cy="12" r="12" fill="#039" /><g fill="#fc0" set:html={euStars} /></svg>
+      </span>
+    </header>
+    </div>
+
+    <main>
+      <section class="hero wrap">
+        <h1>
+          {titleBefore}<span class="flags" role="img" aria-label={t("hero.flagLabel")}>{heroFlags.map((cc) => (
+            <svg viewBox="0 3 24 18" aria-hidden="true" set:html={flags[cc]} />
+          ))}</span>{titleAfter}
+        </h1>
+        <p class="sub">{t("hero.sub", { n: providers.length })}</p>
+        <div class="downloads" id="download">
+          {platforms.map((p) => (
+            <a class="dl" data-os={p.id} href={p.url} download>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d={p.logo} /></svg>
+              {p.name}
+            </a>
+          ))}
+        </div>
+        <p class="fine">
+          {t("dl.version", { v: version })} · <a href={repo} rel="noopener">{t("oss")}</a> · {t("dl.unsigned")} <a href="#open">{t("dl.howToOpen")}</a>
+        </p>
+        <div class="stage" id="stage">
+          <Image src={app} alt={t("hero.imageAlt")} widths={[720, 1080, 1720]} sizes="(max-width: 900px) 100vw, 860px" loading="eager" />
+          <iframe title={t("hero.imageAlt")} data-src={`/demo/?lang=${lang}`} width="860" height="580" tabindex="-1"></iframe>
+        </div>
+      </section>
+
+      <section class="wrap leaving">
+        <h2>{t("reaper.title")}</h2>
+        <Reaper alt={t("reaper.alt")} next={t("reaper.next")} knock={t("reaper.knock")} />
+        <ol class="events panel">
+          {events.map((e) => (
+            <li>
+              <time>{t(`ev.${e.id}.date`)}</time>
+              <span>{t(`ev.${e.id}.text`)}{" "}<a href={e.source} rel="noopener">{t("source")}</a></span>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section class="wrap">
+        <h2>{t("how.title")}</h2>
+        <Cards t={t} />
+      </section>
+
+      <section class="wrap">
+        <h2>{t("table.title")}</h2>
+        <p class="lede">{t("table.sub")}</p>
+        <div class="tablebox panel">
+          <table>
+            <thead>
+              <tr>
+                <th>{t("col.resolver")}</th>
+                <th>{t("col.operator")}</th>
+                <th>{t("col.servers")}</th>
+                <th>{t("col.protocols")}</th>
+                <th>{t("col.filtering")}</th>
+                <th>{t("col.logs")}</th>
+                <th>{t("col.orders")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr class={r.m.ordered ? "ordered" : undefined}>
+                  <th scope="row">
+                    <svg class="flag" viewBox="0 0 24 24" aria-hidden="true"><clipPath id={"c-" + r.id}><circle cx="12" cy="12" r="12" /></clipPath><g clip-path={`url(#c-${r.id})`} set:html={flags[r.cc]} /><circle cx="12" cy="12" r="11.5" fill="none" stroke="#0c1a12" stroke-opacity=".14" /></svg>
+                    <a href={r.m.source} rel="noopener">{r.name}</a>
+                  </th>
+                  <td data-label={t("col.operator")}>{r.m.operator}<small>{t("type." + r.m.type)}</small></td>
+                  <td data-label={t("col.servers")}>{t("servers." + r.m.servers)}</td>
+                  <td data-label={t("col.protocols")} class="protos">{r.protocols.map(([name, on]) => <span class={on ? undefined : "off"}>{name}</span>)}</td>
+                  <td data-label={t("col.filtering")}>{t("filter." + r.filterMode)}{r.filterList && <small>{r.filterList}</small>}</td>
+                  <td data-label={t("col.logs")}>{t("logs." + r.m.logs)}</td>
+                  <td data-label={t("col.orders")} class="orders">{t("orders." + r.m.orders)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p class="fine left">{t("table.note")}</p>
+      </section>
+
+      <section class="wrap open" id="open">
+        <h2>{t("open.title")}</h2>
+        <p class="lede">{t("open.intro")}</p>
+        <div class="installs">
+          {platforms.map((p) => (
+            <article>
+              <header>
+                <span class="tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={p.logo} /></svg></span>
+                <div>
+                  <h3>{p.name}</h3>
+                  <small>{p.file}</small>
+                </div>
+                <a class="get" href={p.url} download aria-label={p.name + ": " + p.file}>
+                  <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v10m0 0 4-4m-4 4-4-4M4 16.500h12" /></svg>
+                </a>
+              </header>
+              <ol>{p.steps.map((step) => <li>{step}</li>)}</ol>
+              {p.id === "mac" && (
+                <>
+                  <p class="term">{t("open.terminal")}</p>
+                  <code>curl -fsSL https://tarzandns.eu/install.sh | sh</code>
+                </>
+              )}
+              {p.id === "linux" && (
+                <>
+                  <code>sudo apt install ./{downloads.linux.split("/").pop()}</code>
+                  <a class="alt" href={downloads.linuxBinary} download>{t("dl.linuxBinary")}</a>
+                </>
+              )}
+            </article>
+          ))}
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <div class="wrap">
+        <div class="foot-top">
+          <a class="brand" href={href(lang)}>
+            <Image src={icon} alt="" width={28} height={28} densities={[1, 2, 3]} />
+            <span>tarzanDNS</span>
+          </a>
+          <nav aria-label="Language">
+            {langs.map((l) => (
+              <a href={href(l)} hreflang={l} lang={l} aria-current={l === lang ? "true" : undefined}>{strings(l)("lang.name")}</a>
+            ))}
+          </nav>
+        </div>
+        <div class="foot-grid">
+          <p>{t("foot.updates")}</p>
+          <p>{t("foot.marks")} {t("foot.font")}</p>
+        </div>
+        <div class="foot-base">
+          <span class="made">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#039" /><g fill="#fc0" set:html={euStars} /></svg>
+            {t("eu")}
+          </span>
+          <a class="src" href={repo} rel="noopener">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={siGithub.path} /></svg>
+            {t("oss")} · {t("oss.source")}
+          </a>
+          <span>{t("dl.version", { v: version })}</span>
+        </div>
+      </div>
+    </footer>
+    <script is:inline>
+      (function () {
+        // The hero shows a working copy of the app where there is room for
+        // it; on small screens the still image stays.
+        var nav = document.querySelector(".nav");
+        addEventListener("scroll", function () { nav.classList.toggle("stuck", scrollY > 8); }, { passive: true });
+        var stage = document.getElementById("stage"), frame = stage.querySelector("iframe");
+        if (!matchMedia("(min-width: 760px)").matches) return;
+        var fit = function () { frame.style.transform = "scale(" + stage.clientWidth / 860 + ")"; };
+        fit();
+        new ResizeObserver(fit).observe(stage);
+        frame.addEventListener("load", function () { stage.classList.add("live"); });
+        frame.src = frame.dataset.src;
+      })();
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  @font-face {
+    font-family: "Allo";
+    src: url("/fonts/Allo.woff2") format("woff2");
+    font-weight: 100 900;
+    font-display: swap;
+  }
+  :root { --ink: #0c1a12; --dim: #4a5750; --faint: #7b877f; --hair: rgba(12, 26, 18, .1); --forest: #17402e; --leaf: #58cf7f; --red: #d43d2a; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: #fff; color: var(--ink);
+    font: 17px/1.5 "Allo", system-ui, sans-serif;
+    font-variation-settings: "ROND" 50;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  .wrap { max-width: 1080px; margin-inline: auto; padding: 0 24px; }
+  main > section { margin-top: 120px; }
+  h2 {
+    font-size: clamp(28px, 4vw, 40px); line-height: 1.1; font-weight: 700; letter-spacing: -.02em;
+    margin: 0 0 36px; font-variation-settings: "ROND" 100, "opsz" 32; text-wrap: balance;
+  }
+  .lede { color: var(--dim); margin: -22px 0 32px; max-width: 60ch; }
+  .fine { font-size: 14px; color: var(--faint); }
+  .fine.left { margin-top: 14px; padding-left: 2px; }
+
+  /* nav */
+  .navbar { position: sticky; top: 0; z-index: 10; background: rgba(255, 255, 255, .82); -webkit-backdrop-filter: saturate(1.6) blur(14px); backdrop-filter: saturate(1.6) blur(14px); border-bottom: 1px solid transparent; transition: border-color .2s; }
+  .navbar:has(.stuck) { border-bottom-color: var(--hair); }
+  .nav { display: flex; align-items: center; gap: 18px; padding-top: 14px; padding-bottom: 14px; }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 700; font-size: 18px; margin-right: auto; font-variation-settings: "ROND" 100; }
+  .brand img { border-radius: 9px; display: block; }
+  .nav nav { display: flex; gap: 2px; font-size: 13px; font-weight: 600; font-variation-settings: "ROND" 0; }
+  .nav nav a { text-decoration: none; padding: 5px 8px; border-radius: 8px; color: var(--faint); }
+  .nav nav a:hover { color: var(--ink); }
+  .nav nav a[aria-current] { color: var(--ink); background: #f1f5f1; }
+  .eu svg { display: block; width: 26px; height: 26px; }
+  .gh { display: flex; color: var(--faint); transition: color .15s; }
+  .gh:hover { color: var(--ink); }
+  .gh svg { display: block; width: 22px; height: 22px; fill: currentColor; }
+  .src { display: flex; align-items: center; gap: 8px; text-decoration: none; }
+  .src:hover { color: var(--ink); }
+  .src svg { width: 16px; height: 16px; fill: currentColor; }
+  .installs .term { margin: 16px 0 -8px; font-size: 14px; color: var(--faint); }
+
+  /* hero */
+  main > .hero { margin-top: 72px; text-align: center; }
+  h1 {
+    font-size: clamp(40px, 7.4vw, 84px); line-height: 1.02; font-weight: 760; letter-spacing: -.035em;
+    margin: 0 auto; max-width: 13em; text-wrap: balance;
+    font-variation-settings: "ROND" 100, "opsz" 32;
+    animation: soften 1.4s cubic-bezier(.3, .7, .2, 1) both;
+  }
+  @keyframes soften { from { font-variation-settings: "ROND" 0, "opsz" 32; } }
+  .flags {
+    display: inline-grid; vertical-align: -.04em; margin: 0 .08em;
+    width: 1.12em; height: .84em; transform: rotate(-4deg);
+    border-radius: .12em; overflow: hidden;
+    box-shadow: 0 .03em .08em rgba(12, 26, 18, .3), inset 0 0 0 1px rgba(12, 26, 18, .12);
+  }
+  .flags svg { grid-area: 1 / 1; width: 100%; height: 100%; opacity: 0; animation: flag 12.5s infinite; }
+  .flags svg:nth-child(2) { animation-delay: 2.5s; }
+  .flags svg:nth-child(3) { animation-delay: 5s; }
+  .flags svg:nth-child(4) { animation-delay: 7.5s; }
+  .flags svg:nth-child(5) { animation-delay: 10s; }
+  @keyframes flag {
+    0% { opacity: 0; transform: translateY(60%); }
+    3%, 20% { opacity: 1; transform: none; }
+    23%, 100% { opacity: 0; transform: translateY(-60%); }
+  }
+  .sub { font-size: clamp(18px, 2.2vw, 22px); color: var(--dim); margin: 26px auto 0; }
+  .downloads { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 34px; }
+  .dl {
+    display: inline-flex; align-items: center; gap: 10px; padding: 13px 22px 13px 18px; border-radius: 99px;
+    text-decoration: none; font-weight: 650; font-size: 16px;
+    box-shadow: inset 0 0 0 1.5px var(--hair); transition: transform .15s, background .15s;
+  }
+  .dl svg { width: 19px; height: 19px; fill: currentColor; }
+  .dl:hover { background: #f1f5f1; }
+  .dl:active { transform: scale(.97); }
+  :root[data-os="mac"] .dl[data-os="mac"], :root[data-os="windows"] .dl[data-os="windows"], :root[data-os="linux"] .dl[data-os="linux"] {
+    background: var(--ink); color: #fff; box-shadow: none; order: -1;
+  }
+  .hero .fine { margin-top: 16px; }
+  .stage {
+    position: relative; max-width: 860px; aspect-ratio: 860 / 580; margin: 48px auto 0; overflow: hidden;
+    border-radius: 14px; background: #1b1b1d; text-align: left;
+    box-shadow: 0 40px 90px -24px rgba(12, 26, 18, .45), 0 8px 24px -8px rgba(12, 26, 18, .2), 0 0 0 1px rgba(12, 26, 18, .14);
+  }
+  .stage img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .stage iframe { position: absolute; inset: 0 auto auto 0; width: 860px; height: 580px; border: 0; transform-origin: 0 0; opacity: 0; transition: opacity .25s; color-scheme: dark; }
+  .stage.live iframe { opacity: 1; }
+
+  /* one bordered surface for every block of data */
+  .panel { border: 1px solid var(--hair); border-radius: 18px; background: #fff; box-shadow: 0 1px 2px rgba(12, 26, 18, .04); }
+
+  /* who left */
+  .events { list-style: none; padding: 0; margin: 40px 0 0; overflow: hidden; }
+  .events li { display: grid; grid-template-columns: 200px 1fr; gap: 20px; padding: 15px 22px; }
+  .events li + li { border-top: 1px solid var(--hair); }
+  .events time { font-weight: 650; font-size: 15px; font-variation-settings: "ROND" 0; font-variant-numeric: tabular-nums; }
+  .events time::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #c3cbc5; margin-right: 12px; vertical-align: 2px; }
+  .events span { color: var(--dim); font-size: 16px; }
+  .events span a { color: var(--faint); font-size: 14px; white-space: nowrap; }
+  .events span a:hover { color: var(--ink); }
+  .events li:last-child { background: #fdf6f4; }
+  .events li:last-child time { color: var(--red); }
+  .events li:last-child time::before { background: var(--red); box-shadow: 0 0 0 4px rgba(212, 61, 42, .16); }
+
+  /* the table: data set sharp, the voice around it round */
+  .tablebox { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; min-width: 940px; font-size: 14.5px; line-height: 1.35; font-variation-settings: "ROND" 0; }
+  th, td { text-align: left; vertical-align: top; padding: 15px 18px 15px 0; border-top: 1px solid var(--hair); }
+  th:first-child { padding-left: 22px; }
+  thead th { font-size: 12.5px; font-weight: 600; color: var(--faint); padding-top: 11px; padding-bottom: 11px; white-space: nowrap; background: #f7f9f7; border-top: 0; }
+  tbody tr { transition: background .12s; }
+  tbody tr:hover { background: #fafcfa; }
+  tbody th { font-weight: 650; font-size: 15.5px; white-space: nowrap; }
+  tbody th a { text-decoration: none; }
+  tbody th a:hover { text-decoration: underline; }
+  .flag { width: 20px; height: 20px; vertical-align: -4px; margin-right: 10px; }
+  td small { display: block; color: var(--faint); font-size: 13px; margin-top: 2px; }
+  .protos { white-space: nowrap; }
+  .protos span { display: inline-block; margin-right: 8px; font-weight: 600; color: var(--forest); }
+  .protos .off { color: #c3cbc5; font-weight: 500; text-decoration: line-through; }
+  .orders { color: var(--faint); max-width: 22ch; }
+  .ordered .orders { color: #a8501a; font-weight: 600; }
+
+  /* opening an unsigned build */
+  .installs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; align-items: start; }
+  .installs article { border: 1px solid var(--hair); border-radius: 18px; padding: 20px 22px 22px; background: linear-gradient(#fafcfa, #fff 90px); box-shadow: 0 1px 2px rgba(12, 26, 18, .04); }
+  .installs header { display: flex; align-items: center; gap: 13px; padding-bottom: 18px; margin-bottom: 18px; border-bottom: 1px solid var(--hair); }
+  .tile { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: var(--ink); flex: none; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 2px 5px rgba(12, 26, 18, .25); }
+  .tile svg { width: 20px; height: 20px; fill: #fff; }
+  .installs h3 { margin: 0; font-size: 17px; font-weight: 650; line-height: 1.2; }
+  .installs article, .installs header div { min-width: 0; }
+  .installs small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    display: block; color: var(--faint); font-size: 13px; font-variation-settings: "ROND" 0; font-variant-numeric: tabular-nums; }
+  .get { margin-left: auto; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--hair); transition: background .15s, transform .15s; }
+  .get:hover { background: #f1f5f1; }
+  .get:active { transform: scale(.94); }
+  .get svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .installs ol { list-style: none; margin: 0; padding: 0; counter-reset: step; display: grid; gap: 12px; }
+  .installs li { counter-increment: step; position: relative; padding-left: 34px; color: var(--dim); font-size: 15.5px; line-height: 1.45; }
+  .installs li::before {
+    content: counter(step); position: absolute; left: 0; top: 1px; width: 22px; height: 22px; border-radius: 50%;
+    display: grid; place-items: center; background: #eef2ee; color: var(--ink); font-size: 12px; font-weight: 700; font-variation-settings: "ROND" 0;
+  }
+  .installs code { display: block; margin-top: 16px; padding: 10px 12px; border-radius: 10px; background: var(--ink); color: #d7f5e0; font: 12.5px/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+  .alt { display: inline-block; margin-top: 12px; font-size: 14px; color: var(--faint); }
+  .alt:hover { color: var(--ink); }
+
+  .foot { margin-top: 128px; background: #f7f9f7; border-top: 1px solid var(--hair); padding: 40px 0 36px; font-size: 14px; color: var(--faint); }
+  .foot-top { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+  .foot .brand { font-size: 16px; color: var(--ink); margin: 0; }
+  .foot .brand img { border-radius: 7px; }
+  .foot nav { display: flex; gap: 4px; flex-wrap: wrap; }
+  .foot nav a { text-decoration: none; padding: 5px 10px; border-radius: 8px; }
+  .foot nav a:hover { color: var(--ink); }
+  .foot nav a[aria-current] { color: var(--ink); background: #fff; box-shadow: 0 0 0 1px var(--hair); }
+  .foot-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 48px; margin: 28px 0; padding: 24px 0; border-block: 1px solid var(--hair); }
+  .foot-grid p { margin: 0; max-width: 52ch; line-height: 1.55; }
+  .foot-base { display: flex; justify-content: space-between; align-items: center; gap: 16px; font-variation-settings: "ROND" 0; font-variant-numeric: tabular-nums; }
+  .made { display: flex; align-items: center; gap: 9px; color: var(--ink); font-weight: 650; font-variation-settings: "ROND" 50; }
+  .made svg { width: 20px; height: 20px; }
+
+  @media (max-width: 820px) {
+    main > section { margin-top: 84px; }
+    main > .hero { margin-top: 44px; }
+    .events li { grid-template-columns: 1fr; gap: 2px; }
+    .installs { grid-template-columns: 1fr; }
+    .foot-grid { grid-template-columns: 1fr; }
+    .events li { padding: 14px 18px; }
+    .tablebox.panel { border: 0; border-radius: 0; box-shadow: none; }
+    th:first-child { padding-left: 0; }
+    .nav { gap: 10px; }
+    .brand span { display: none; }
+    /* each resolver becomes its own block */
+    .tablebox { overflow: visible; }
+    table { min-width: 0; }
+    thead { display: none; }
+    tr { display: block; padding: 18px 0; border-top: 1px solid var(--hair); }
+    tbody tr:hover { background: none; }
+    th, td { display: block; border: 0; padding: 0; }
+    tbody th { font-size: 18px; margin-bottom: 10px; }
+    td { position: relative; padding: 4px 0 4px 124px; }
+    td::before { content: attr(data-label); position: absolute; left: 0; top: 5px; color: var(--faint); font-size: 13px; }
+    .orders { max-width: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    h1 { animation: none; }
+    .flags svg { animation: none; }
+    .flags svg:first-child { opacity: 1; }
+    html { scroll-behavior: auto; }
+  }
+</style>
