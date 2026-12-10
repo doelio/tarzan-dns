@@ -98,16 +98,30 @@ func Apply(ip string, port int) error {
 }
 
 // Restore puts the backed-up settings back. It is a no-op without a backup.
-func Restore() error {
+//
+// dead, if not nil, is asked about each entry's saved servers. An entry whose
+// servers no longer answer is put back as automatic instead, so that leaving
+// tarzanDNS does not leave the computer on a resolver that has been switched
+// off. The servers given up on are returned.
+func Restore(dead func(servers []string) bool) ([]string, error) {
 	b, ok := loadBackup()
 	if !ok {
-		return nil
+		return nil, nil
+	}
+	var dropped []string
+	if dead != nil {
+		for i, e := range b.Entries {
+			if len(e.Servers) > 0 && dead(e.Servers) {
+				dropped = append(dropped, e.Servers...)
+				b.Entries[i].Servers = nil
+			}
+		}
 	}
 	if err := restore(b); err != nil {
-		return err
+		return nil, err
 	}
 	clearBackup()
-	return nil
+	return dropped, nil
 }
 
 // OriginalServers lists the resolvers in use before tarzanDNS took over, for

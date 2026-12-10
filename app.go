@@ -40,7 +40,10 @@ type Status struct {
 	Warning   string `json:"warning"`
 	Since     int64  `json:"since"` // unix seconds
 	Recovered bool   `json:"recovered"`
-	Version   string `json:"version"`
+	// Replaced names previous DNS servers that no longer answered when the
+	// settings were put back, so the system was left on automatic instead.
+	Replaced string `json:"replaced"`
+	Version  string `json:"version"`
 	// Update is the newer version available for download, or empty.
 	Update string      `json:"update"`
 	OS     string      `json:"os"`
@@ -64,6 +67,7 @@ type App struct {
 	warning   string
 	since     time.Time
 	recovered bool
+	replaced  string
 	lang      string
 	update    string // newer version found by the background check
 }
@@ -80,8 +84,9 @@ func (a *App) startup(ctx context.Context) {
 	// forwarder is answering right now: then another copy is live and the
 	// settings are in use.
 	if sysdns.Pending() && !forwarderAnswering() {
-		if err := sysdns.Restore(); err == nil {
+		if dropped, err := sysdns.Restore(deadCheck(nil)); err == nil {
 			a.recovered = true
+			a.replaced = strings.Join(dropped, ", ")
 		}
 	}
 	update.Cleanup()
@@ -310,6 +315,61 @@ func testQuery() *dns.Msg {
 	return m
 }
 
+// answers reports whether any of the plain DNS servers gives a usable answer.
+func answers(servers []string) bool {
+	cl := &dns.Client{Timeout: 1500 * time.Millisecond}
+	found := make(chan bool, len(servers))
+	for _, s := range servers {
+		go func(s string) {
+			r, _, err := cl.Exchange(testQuery(), net.JoinHostPort(s, "53"))
+			found <- err == nil && r != nil && r.Rcode == dns.RcodeSuccess && len(r.Answer) > 0
+		}(s)
+	}
+	for range servers {
+		if <-found {
+			return true
+		}
+	}
+	return false
+}
+
+// deadCheck builds the test sysdns.Restore applies to the DNS servers it is
+// about to put back (on macOS and Windows): true when they no longer answer although the network is
+// up. A resolver switched off for this country (1.1.1.1 in Belgium, Quad9 in
+// France) looks exactly like that, and restoring it would leave the computer
+// without working DNS. The network counts as up when the encrypted resolvers
+// answer: through srv if it is running, otherwise through a fresh set built
+// from the saved selection.
+func deadCheck(srv *proxy.Server) func([]string) bool {
+	// Linux hands the link back to the system's own configuration, whatever
+	// that holds; there is nothing here to replace.
+	if runtime.GOOS == "linux" {
+		return nil
+	}
+	online := -1
+	return func(servers []string) bool {
+		if answers(servers) {
+			return false
+		}
+		if online < 0 {
+			online = 0
+			if srv != nil {
+				if srv.Reaches(testQuery()) {
+					online = 1
+				}
+			} else {
+				tmp := proxy.New()
+				tmp.SetPool(buildPool(NewApp().GetSettings()), proxy.ModePriority)
+				if tmp.Reaches(testQuery()) {
+					online = 1
+				}
+				tmp.SetPool(nil, proxy.ModePriority)
+			}
+		}
+		return online == 1
+	}
+}
+
 // Connect starts the forwarder, checks that the chosen resolvers answer, and
 // only then points the system resolver at it.
 func (a *App) Connect(s Settings) (Status, error) {
@@ -343,6 +403,7 @@ func (a *App) Connect(s Settings) (Status, error) {
 		return a.GetStatus(), err
 	}
 	a.server = srv
+	a.replaced = ""
 	a.listen = fmt.Sprintf("%s:%d", ip, port)
 	a.since = time.Now()
 	a.warning = sysdns.Check(ip)
@@ -400,7 +461,7 @@ func (a *App) Disconnect() (Status, error) {
 		a.mu.Unlock()
 		return a.GetStatus(), nil
 	}
-	err := sysdns.Restore()
+	dropped, err := sysdns.Restore(deadCheck(srv))
 	if err != nil {
 		// Keep forwarding: the system still points at us.
 		a.mu.Unlock()
@@ -408,6 +469,7 @@ func (a *App) Disconnect() (Status, error) {
 	}
 	a.server = nil
 	a.listen, a.warning = "", ""
+	a.replaced = strings.Join(dropped, ", ")
 	a.mu.Unlock()
 	srv.Stop()
 	return a.GetStatus(), nil
@@ -416,7 +478,7 @@ func (a *App) Disconnect() (Status, error) {
 func (a *App) GetStatus() Status {
 	a.mu.Lock()
 	defer a.mu.Unlock()
-	st := Status{OS: runtime.GOOS, Recovered: a.recovered, Version: version, Update: a.update}
+	st := Status{OS: runtime.GOOS, Recovered: a.recovered, Replaced: a.replaced, Version: version, Update: a.update}
 	st.Stats.Upstreams = []proxy.UpstreamStats{}
 	if a.server != nil {
 		st.Connected = true

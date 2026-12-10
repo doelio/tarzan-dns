@@ -38,6 +38,7 @@ window.TZ_LANG.nl = {
   "notice.keepOne": "Houd minstens één resolver zolang je verbonden bent.",
   "notice.down": "{names}: geen antwoord. De andere worden gebruikt.",
   "notice.recovered": "tarzanDNS is de vorige keer onverwacht gestopt. Je vorige DNS-instellingen zijn teruggezet.",
+  "notice.replaced": "Je vorige DNS-server ({ip}) antwoordt niet meer, dus je systeem staat nu op automatische DNS.",
   "E_PICK_ONE": "Kies eerst minstens één resolver.",
   "E_NO_ANSWER": "Geen van de gekozen resolvers antwoordde, dus je DNS-instellingen zijn niet aangepast. Controleer je verbinding of kies andere.",
   "E_DENIED": "tarzanDNS mocht de DNS-instellingen niet wijzigen.",

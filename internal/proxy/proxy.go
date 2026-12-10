@@ -303,6 +303,15 @@ func (s *Server) handle(w dns.ResponseWriter, r *dns.Msg) {
 	w.WriteMsg(resp)
 }
 
+// Reaches reports whether any resolver in the set answers r right now,
+// without consulting or filling the cache.
+func (s *Server) Reaches(r *dns.Msg) bool {
+	ctx, cancel := context.WithTimeout(context.Background(), queryLimit)
+	defer cancel()
+	resp, _, err := s.forward(ctx, r)
+	return err == nil && resp != nil
+}
+
 // Resolve answers one query from cache or the resolver set. The second value
 // names where the answer came from; the message is nil if every resolver failed.
 func (s *Server) Resolve(r *dns.Msg) (*dns.Msg, string) {

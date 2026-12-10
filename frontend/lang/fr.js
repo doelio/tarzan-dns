@@ -38,6 +38,7 @@ window.TZ_LANG.fr = {
   "notice.keepOne": "Gardez au moins un résolveur pendant la connexion.",
   "notice.down": "Pas de réponse de {names}. Les autres prennent le relais.",
   "notice.recovered": "tarzanDNS s’est fermé de manière inattendue la dernière fois. Vos anciens réglages DNS ont été rétablis.",
+  "notice.replaced": "Votre ancien serveur DNS ({ip}) ne répond plus : votre système utilise désormais le DNS automatique.",
   "E_PICK_ONE": "Choisissez d’abord au moins un résolveur.",
   "E_NO_ANSWER": "Aucun des résolveurs choisis n’a répondu : vos réglages DNS n’ont pas été modifiés. Vérifiez votre connexion ou choisissez-en d’autres.",
   "E_DENIED": "tarzanDNS n’a pas été autorisé à modifier les réglages DNS.",
