@@ -2,7 +2,7 @@
   "lang.name": "Deutsch",
   "meta.title": "tarzanDNS: verschlüsseltes DNS über EU-Resolver",
   "meta.description": "Eine Desktop-App für macOS, Windows und Linux, die deine DNS-Anfragen verschlüsselt an EU-Resolver deiner Wahl schickt und zum nächsten wechselt, wenn einer nicht mehr antwortet.",
-  "hero.title": "Mit tarzanDNS hängst du {flag} Behörden ab",
+  "hero.title": "Mit tarzanDNS hängst du {flag} [Behörden| ab]",
   "hero.sub": "Wähle aus {n} Resolvern in der EU. 100 % verschlüsselt.",
   "hero.flagLabel": "Frankreich, Belgien, Italien, Spanien, Portugal",
   "hero.imageAlt": "Das tarzanDNS-Fenster: links ein Schalter, rechts die Liste der Resolver.",

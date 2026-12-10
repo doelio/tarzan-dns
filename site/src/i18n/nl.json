@@ -2,7 +2,7 @@
   "lang.name": "Nederlands",
   "meta.title": "tarzanDNS: versleutelde DNS via resolvers in de EU",
   "meta.description": "Een desktopapp voor macOS, Windows en Linux die je DNS-verzoeken versleuteld naar EU-resolvers naar keuze stuurt, en naar de volgende gaat als er een niet meer antwoordt.",
-  "hero.title": "Ontglip {flag} toezichthouders met tarzanDNS",
+  "hero.title": "Ontglip {flag} [toezichthouders] met tarzanDNS",
   "hero.sub": "Kies uit {n} resolvers in de EU. 100% versleuteld.",
   "hero.flagLabel": "Frankrijk, België, Italië, Spanje, Portugal",
   "hero.imageAlt": "Het venster van tarzanDNS: links een schakelaar, rechts de lijst met resolvers.",

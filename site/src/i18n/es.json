@@ -2,7 +2,7 @@
   "lang.name": "Español",
   "meta.title": "tarzanDNS: DNS cifrado a través de resolutores de la UE",
   "meta.description": "Una aplicación de escritorio para macOS, Windows y Linux que envía tus consultas DNS, cifradas, a los resolutores de la UE que elijas, y pasa al siguiente cuando uno deja de responder.",
-  "hero.title": "Burla a los reguladores {flag} con tarzanDNS",
+  "hero.title": "Burla a los [reguladores] {flag} con tarzanDNS",
   "hero.sub": "Elige entre {n} resolutores con sede en la UE. 100 % cifrado.",
   "hero.flagLabel": "Francia, Bélgica, Italia, España, Portugal",
   "hero.imageAlt": "La ventana de tarzanDNS: un interruptor a la izquierda y la lista de resolutores a la derecha.",

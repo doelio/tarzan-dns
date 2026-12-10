@@ -2,7 +2,7 @@
   "lang.name": "English",
   "meta.title": "tarzanDNS: encrypted DNS through EU resolvers",
   "meta.description": "A desktop app for macOS, Windows and Linux that sends your DNS lookups, encrypted, to EU resolvers you choose, and moves to the next one when one stops answering.",
-  "hero.title": "Outswing {flag} regulators with tarzanDNS",
+  "hero.title": "Outswing {flag} [regulators] with tarzanDNS",
   "hero.sub": "Choose from {n} EU-based resolvers. 100% encrypted.",
   "hero.flagLabel": "France, Belgium, Italy, Spain, Portugal",
   "hero.imageAlt": "The tarzanDNS window: a switch on the left, the list of resolvers on the right.",
