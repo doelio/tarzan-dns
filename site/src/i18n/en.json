@@ -7,8 +7,6 @@
   "hero.flagLabel": "France, Belgium, Italy, Spain, Portugal",
   "hero.imageAlt": "The tarzanDNS window: a switch on the left, the list of resolvers on the right.",
   "dl.version": "Version {v}",
-  "dl.unsigned": "Preview builds, not signed yet.",
-  "dl.howToOpen": "How to open them",
   "dl.linuxBinary": "Linux binary without the package",
   "eu": "Made in the EU",
   "reaper.title": "Resolvers are leaving, country by country.",
@@ -75,8 +73,6 @@
   "orders.lt": "Applies Lithuanian court and regulator blocks",
   "orders.lv": "Applies Latvian regulator blocklists",
   "table.note": "Operator, server and logging details are taken from each resolver's own pages, checked in December 2026.",
-  "open.title": "Opening a preview build",
-  "open.intro": "The builds are not signed with an Apple or Microsoft certificate yet, so the system asks before running them.",
   "open.mac": "Unzip, move tarzanDNS to Applications and open it. When macOS refuses, go to System Settings, Privacy & Security, and choose Open Anyway.",
   "open.windows": "Run the file. When SmartScreen appears, choose More info, then Run anyway.",
   "open.linux": "Install the .deb package, or mark the binary as executable and run it. tarzanDNS needs systemd-resolved.",
@@ -85,5 +81,14 @@
   "foot.marks": "Logos belong to their owners and are shown to identify the services named.",
   "oss": "Open source",
   "oss.source": "Source on GitHub",
-  "open.terminal": "Or install from a terminal, which skips the warning:"
+  "via.terminal": "Terminal",
+  "via.download": "Download",
+  "copy": "Copy",
+  "copied": "Copied",
+  "term.mac": "Installs to Applications and opens the app. macOS shows no warning this way.",
+  "term.linux": "Uses apt where it exists, otherwise puts the binary in ~/.local/bin. Needs systemd-resolved.",
+  "term.windows": "Needs Scoop, a package manager for Windows.",
+  "dl.button": "Download for {file}",
+  "warn.unsigned": "Not signed yet",
+  "dl.releases": "All releases"
 }

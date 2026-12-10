@@ -7,8 +7,6 @@
   "hero.flagLabel": "Francia, Bélgica, Italia, España, Portugal",
   "hero.imageAlt": "La ventana de tarzanDNS: un interruptor a la izquierda y la lista de resolutores a la derecha.",
   "dl.version": "Versión {v}",
-  "dl.unsigned": "Versiones preliminares, aún sin firmar.",
-  "dl.howToOpen": "Cómo abrirlas",
   "dl.linuxBinary": "Binario de Linux sin el paquete",
   "eu": "Hecho en la UE",
   "reaper.title": "Los resolutores se van, país por país.",
@@ -75,8 +73,6 @@
   "orders.lt": "Aplica bloqueos de tribunales y del regulador de Lituania",
   "orders.lv": "Aplica las listas de bloqueo del regulador de Letonia",
   "table.note": "Los datos de gestor, servidores y registros proceden de las páginas de cada resolutor, revisadas en diciembre de 2026.",
-  "open.title": "Abrir una versión preliminar",
-  "open.intro": "Las versiones aún no están firmadas con un certificado de Apple o Microsoft, así que el sistema pide confirmación antes de abrirlas.",
   "open.mac": "Descomprime el archivo, mueve tarzanDNS a Aplicaciones y ábrelo. Si macOS no lo permite, ve a Ajustes del Sistema > Privacidad y seguridad y elige Abrir igualmente.",
   "open.windows": "Ejecuta el archivo. Cuando aparezca SmartScreen, elige Más información y luego Ejecutar de todas formas.",
   "open.linux": "Instala el paquete .deb, o marca el binario como ejecutable y ejecútalo. tarzanDNS necesita systemd-resolved.",
@@ -85,5 +81,14 @@
   "foot.marks": "Los logotipos pertenecen a sus propietarios y se muestran para identificar los servicios mencionados.",
   "oss": "Código abierto",
   "oss.source": "Código fuente en GitHub",
-  "open.terminal": "O instala desde la terminal y evita el aviso:"
+  "via.terminal": "Terminal",
+  "via.download": "Descarga",
+  "copy": "Copiar",
+  "copied": "Copiado",
+  "term.mac": "Instala la app en Aplicaciones y la abre. Así macOS no muestra ningún aviso.",
+  "term.linux": "Usa apt si existe; si no, deja el binario en ~/.local/bin. Necesita systemd-resolved.",
+  "term.windows": "Necesita Scoop, un gestor de paquetes para Windows.",
+  "dl.button": "Descargar para {file}",
+  "warn.unsigned": "Aún sin firmar",
+  "dl.releases": "Todas las versiones"
 }

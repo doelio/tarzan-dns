@@ -7,8 +7,6 @@
   "hero.flagLabel": "Frankreich, Belgien, Italien, Spanien, Portugal",
   "hero.imageAlt": "Das tarzanDNS-Fenster: links ein Schalter, rechts die Liste der Resolver.",
   "dl.version": "Version {v}",
-  "dl.unsigned": "Vorabversionen, noch nicht signiert.",
-  "dl.howToOpen": "So öffnest du sie",
   "dl.linuxBinary": "Linux-Binärdatei ohne Paket",
   "eu": "Entwickelt in der EU",
   "reaper.title": "Die Resolver ziehen sich zurück, ein Land nach dem anderen.",
@@ -75,8 +73,6 @@
   "orders.lt": "Setzt Sperren litauischer Gerichte und Behörden um",
   "orders.lv": "Setzt Sperrlisten der lettischen Behörde um",
   "table.note": "Angaben zu Betreiber, Servern und Logs stammen von den Seiten der jeweiligen Resolver, geprüft im Dezember 2026.",
-  "open.title": "Vorabversion öffnen",
-  "open.intro": "Die Builds sind noch nicht mit einem Zertifikat von Apple oder Microsoft signiert, deshalb fragt das System vor dem Start nach.",
   "open.mac": "Entpacke die Datei, zieh tarzanDNS in „Programme“ und öffne es. Blockiert macOS das Öffnen, geh zu Systemeinstellungen > Datenschutz & Sicherheit und wähle „Dennoch öffnen“.",
   "open.windows": "Starte die Datei. Wenn SmartScreen erscheint, klicke auf „Weitere Informationen“ und dann auf „Trotzdem ausführen“.",
   "open.linux": "Installiere das .deb-Paket oder mach die Binärdatei ausführbar und starte sie. tarzanDNS braucht systemd-resolved.",
@@ -85,5 +81,14 @@
   "foot.marks": "Logos gehören ihren Inhabern und dienen nur dazu, die genannten Dienste zu kennzeichnen.",
   "oss": "Open Source",
   "oss.source": "Quellcode auf GitHub",
-  "open.terminal": "Oder installiere im Terminal, dann entfällt die Warnung:"
+  "via.terminal": "Terminal",
+  "via.download": "Download",
+  "copy": "Kopieren",
+  "copied": "Kopiert",
+  "term.mac": "Installiert die App in „Programme“ und öffnet sie. So zeigt macOS keine Warnung.",
+  "term.linux": "Nutzt apt, falls vorhanden, sonst landet die Binärdatei in ~/.local/bin. Benötigt systemd-resolved.",
+  "term.windows": "Benötigt Scoop, einen Paketmanager für Windows.",
+  "dl.button": "Download für {file}",
+  "warn.unsigned": "Noch nicht signiert",
+  "dl.releases": "Alle Versionen"
 }

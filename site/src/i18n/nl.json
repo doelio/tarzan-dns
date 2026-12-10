@@ -7,8 +7,6 @@
   "hero.flagLabel": "Frankrijk, België, Italië, Spanje, Portugal",
   "hero.imageAlt": "Het venster van tarzanDNS: links een schakelaar, rechts de lijst met resolvers.",
   "dl.version": "Versie {v}",
-  "dl.unsigned": "Previewbuilds, nog niet ondertekend.",
-  "dl.howToOpen": "Zo open je ze",
   "dl.linuxBinary": "Linux-binary zonder pakket",
   "eu": "Gemaakt in de EU",
   "reaper.title": "Resolvers vertrekken, land voor land.",
@@ -75,8 +73,6 @@
   "orders.lt": "Voert blokkeringen van Litouwse rechters en toezichthouders uit",
   "orders.lv": "Voert blokkeerlijsten van de Letse toezichthouder uit",
   "table.note": "Gegevens over beheerder, servers en logs komen van de eigen pagina's van elke resolver, gecontroleerd in december 2026.",
-  "open.title": "Een previewbuild openen",
-  "open.intro": "De builds zijn nog niet ondertekend met een certificaat van Apple of Microsoft, dus het systeem vraagt eerst of je ze wilt starten.",
   "open.mac": "Pak het zip-bestand uit, zet tarzanDNS in Apps en open het. Weigert macOS, ga dan naar Systeeminstellingen, Privacy en beveiliging, en kies Open toch.",
   "open.windows": "Start het bestand. Verschijnt SmartScreen, kies dan Meer informatie en daarna Toch uitvoeren.",
   "open.linux": "Installeer het .deb-pakket, of maak de binary uitvoerbaar en start hem. tarzanDNS heeft systemd-resolved nodig.",
@@ -85,5 +81,14 @@
   "foot.marks": "Logo's zijn van hun eigenaars en worden getoond om de genoemde diensten aan te duiden.",
   "oss": "Open source",
   "oss.source": "Broncode op GitHub",
-  "open.terminal": "Of installeer via de terminal, dan krijg je de waarschuwing niet:"
+  "via.terminal": "Terminal",
+  "via.download": "Download",
+  "copy": "Kopieer",
+  "copied": "Gekopieerd",
+  "term.mac": "Installeert de app in Apps en opent hem. Zo toont macOS geen waarschuwing.",
+  "term.linux": "Gebruikt apt als dat er is, anders komt de binary in ~/.local/bin. Vereist systemd-resolved.",
+  "term.windows": "Vereist Scoop, een pakketbeheerder voor Windows.",
+  "dl.button": "Download voor {file}",
+  "warn.unsigned": "Nog niet ondertekend",
+  "dl.releases": "Alle releases"
 }

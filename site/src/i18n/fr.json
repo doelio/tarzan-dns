@@ -7,8 +7,6 @@
   "hero.flagLabel": "France, Belgique, Italie, Espagne, Portugal",
   "hero.imageAlt": "La fenêtre de tarzanDNS : un interrupteur à gauche, la liste des résolveurs à droite.",
   "dl.version": "Version {v}",
-  "dl.unsigned": "Versions préliminaires, pas encore signées.",
-  "dl.howToOpen": "Comment les ouvrir",
   "dl.linuxBinary": "Binaire Linux sans le paquet",
   "eu": "Fabriqué dans l’UE",
   "reaper.title": "Les résolveurs s’en vont, pays après pays.",
@@ -75,8 +73,6 @@
   "orders.lt": "Applique les blocages des tribunaux et du régulateur lituaniens",
   "orders.lv": "Applique les listes de blocage du régulateur letton",
   "table.note": "Les informations sur l’opérateur, les serveurs et la journalisation proviennent des pages de chaque résolveur, vérifiées en décembre 2026.",
-  "open.title": "Ouvrir une version préliminaire",
-  "open.intro": "Les versions ne sont pas encore signées avec un certificat Apple ou Microsoft : le système demande donc une confirmation avant de les lancer.",
   "open.mac": "Décompressez, placez tarzanDNS dans Applications et ouvrez-le. Si macOS refuse, allez dans Réglages Système, Confidentialité et sécurité, puis choisissez Ouvrir quand même.",
   "open.windows": "Lancez le fichier. Quand SmartScreen s’affiche, choisissez Informations complémentaires, puis Exécuter quand même.",
   "open.linux": "Installez le paquet .deb, ou rendez le binaire exécutable et lancez-le. tarzanDNS nécessite systemd-resolved.",
@@ -85,5 +81,14 @@
   "foot.marks": "Les logos appartiennent à leurs propriétaires et servent à identifier les services cités.",
   "oss": "Open source",
   "oss.source": "Code source sur GitHub",
-  "open.terminal": "Ou installez depuis un terminal, sans l’avertissement :"
+  "via.terminal": "Terminal",
+  "via.download": "Téléchargement",
+  "copy": "Copier",
+  "copied": "Copié",
+  "term.mac": "Installe l’app dans Applications et l’ouvre. macOS n’affiche aucun avertissement de cette façon.",
+  "term.linux": "Utilise apt s’il est présent, sinon place le binaire dans ~/.local/bin. Nécessite systemd-resolved.",
+  "term.windows": "Nécessite Scoop, un gestionnaire de paquets pour Windows.",
+  "dl.button": "Télécharger pour {file}",
+  "warn.unsigned": "Pas encore signé",
+  "dl.releases": "Toutes les versions"
 }
