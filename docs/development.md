@@ -16,8 +16,8 @@
    If the app is killed, it restores them the next time it starts.
 
 Two ways to use the set: **In order** (the first answers, the rest are spares)
-or **Fastest** (whichever is answering quickest). The recent-lookups list is
-held in memory only and never written to disk.
+or **Fastest** (whichever is answering quickest). Answers are cached in memory only and never
+written to disk.
 
 ## Resolvers
 
