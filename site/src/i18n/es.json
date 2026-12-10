@@ -76,9 +76,7 @@
   "open.mac": "Descomprime el archivo y mueve tarzanDNS a Aplicaciones. La app está firmada y certificada por Apple.",
   "open.windows": "Ejecuta el archivo. Cuando aparezca SmartScreen, elige Más información y luego Ejecutar de todas formas.",
   "open.linux": "Instala el paquete .deb, o marca el binario como ejecutable y ejecútalo. tarzanDNS necesita systemd-resolved.",
-  "foot.updates": "La aplicación pregunta a tarzandns.eu una vez al día si hay una versión nueva. No envía nada más y no tiene cuentas ni telemetría.",
   "foot.font": "Tipografía Allo, de Josh Puckett.",
-  "foot.marks": "Los logotipos pertenecen a sus propietarios y se muestran para identificar los servicios mencionados.",
   "oss": "Código abierto",
   "oss.source": "Código fuente en GitHub",
   "via.terminal": "Terminal",
@@ -90,5 +88,17 @@
   "term.windows": "Necesita Scoop, un gestor de paquetes para Windows.",
   "dl.button": "Descargar para {file}",
   "warn.unsigned": "Aún sin firmar",
-  "dl.releases": "Todas las versiones"
+  "dl.releases": "Todas las versiones",
+  "privacy.title": "Privacidad",
+  "privacy.app": "La aplicación",
+  "privacy.app.1": "Sin cuentas, telemetría, analíticas ni informes de fallos.",
+  "privacy.app.2": "Tus consultas van, cifradas, a los resolutores que has elegido. Cada uno ve tu dirección IP y los nombres que consultas, y aplica su propia política de registros.",
+  "privacy.app.2.link": "Ver la tabla.",
+  "privacy.app.3": "Al abrirse, y cuando mides las velocidades, envía una consulta de prueba de example.com a cada resolutor de la lista.",
+  "privacy.app.4": "Una vez al día descarga un archivo de versión de tarzandns.eu. La petición no lleva ningún identificador.",
+  "privacy.app.5": "En tu ordenador guarda los resolutores y opciones que has elegido, y tu configuración DNS anterior para poder restaurarla. Las respuestas se guardan en caché en memoria y nunca se escriben en disco.",
+  "privacy.site.1": "Sin cookies, sin analíticas, nada cargado desde otros sitios.",
+  "privacy.site.2": "La ventana de demostración guarda su idioma en el almacenamiento local de tu navegador.",
+  "privacy.site.3": "Cloudflare aloja el sitio, las descargas, install.sh y el archivo de versión. Como cualquier alojamiento, ve tu dirección IP y lo que pides. Limita cuántas peticiones puede hacer una dirección a /download/.",
+  "privacy.site.4": "Scoop y la página de versiones descargan desde GitHub."
 }

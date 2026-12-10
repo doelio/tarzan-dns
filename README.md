@@ -5,10 +5,7 @@ When one stops answering, it swings to the next.
 
 ![Switching tarzanDNS on, adding a resolver and opening its details](docs/demo.gif)
 
-Public resolvers keep leaving countries: OpenDNS and Quad9 left France, and
-Cloudflare's 1.1.1.1 stops answering in Belgium on 2 January 2027. tarzanDNS
-keeps several resolvers in play, so losing one does not take your internet
-with it. Try it in the browser at [tarzandns.eu](https://tarzandns.eu).
+Try it in the browser at [tarzandns.eu](https://tarzandns.eu).
 
 ## Install
 
@@ -27,32 +24,25 @@ macOS build is signed and notarised by Apple. The Windows build is not signed
 by Microsoft yet, so SmartScreen warns the first time; the site's Download tab
 says what to allow.
 
-Linux needs systemd-resolved. The app updates itself: it checks tarzandns.eu
-once a day and verifies each update's Ed25519 signature. It has no account and
-no telemetry.
+Linux needs systemd-resolved. The app checks tarzandns.eu once a day for
+updates. No account, no telemetry.
 
 ## What it does
 
-- **Encrypts every lookup** over DNS-over-HTTPS, TLS or QUIC. Your provider
-  sees a connection to a resolver, not the names you ask for.
-- **Fails over.** If the current resolver has not answered in 400 ms, the next
-  one is asked too and the first answer wins.
-- **Puts your settings back** when you disconnect or quit, and at the next
+- Encrypts every lookup over DNS-over-HTTPS, TLS or QUIC.
+- Fails over: if a resolver has not answered in 400 ms, the next one is asked
+  too.
+- Puts your DNS settings back when you disconnect or quit, or at the next
   launch after a crash.
-- **Says who you are trusting.** 11 resolvers, 20 variants, each with its
-  operator, country, logging policy and whether it applies court-ordered
-  blocks (DNS4EU, NKSC and CERT.LV do).
-
-It runs from the menu bar or notification area. Closing the window keeps it
-running.
+- Shows each resolver's operator, country, logging policy and court-ordered
+  blocks.
 
 ## Limits
 
-- It changes DNS on the computer it runs on, not on your router or other
-  devices.
+- It sets DNS on this computer only, not on your router or other devices.
 - A VPN or mesh client that manages DNS itself (Tailscale MagicDNS, WARP)
   wins over it.
-- Browsers with their own "secure DNS" turned on bypass the system resolver.
+- Browsers with their own "secure DNS" turned on bypass it.
 
 ## Build from source
 
@@ -63,12 +53,8 @@ Needs Go 1.24+ and the [Wails](https://wails.io) CLI
     wails build -platform windows/amd64    # Windows, also cross-builds from macOS
     scripts/build-linux.sh                 # Linux: needs libgtk-3-dev and libwebkit2gtk-4.1-dev
 
-Tests: `go test ./...` talks to live resolvers; `-short` skips those.
-`go run ./cmd/probe` checks every endpoint in the catalog,
-`internal/catalog/providers.json`.
-
-[docs/development.md](docs/development.md) covers how each platform sets DNS,
-the landing page, the icon and how releases are made.
+Tests: `go test ./...` (`-short` skips the ones that need live resolvers).
+More in [docs/development.md](docs/development.md).
 
 ## Licence
 
