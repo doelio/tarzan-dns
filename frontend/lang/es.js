@@ -44,6 +44,7 @@ window.TZ_LANG.es = {
   "E_NO_RESOLVED": "tarzanDNS necesita systemd-resolved en Linux, y no está en ejecución.",
   "E_UPDATE_MANUAL": "No se ha podido instalar la actualización desde aquí. La página de descarga está abierta en tu navegador.",
   "W_OVERRIDE": "Otra aplicación está imponiendo su DNS: el sistema sigue consultando primero a {ip}. Lo hace una VPN o un cliente de red mesh (Tailscale, WARP) con su propio ajuste de DNS. Desactiva ese ajuste para que tarzanDNS funcione.",
+  "W_BYPASS": "Las consultas no llegan a tarzanDNS: otro programa gestiona el DNS en este ordenador. Lo hace una VPN o una herramienta de DNS (WARP, Tailscale, NextDNS). Desactívala, o desactiva su ajuste de DNS, para que tarzanDNS funcione.",
   "country.DE": "Alemania",
   "country.FR": "Francia",
   "country.CY": "Chipre",

@@ -44,6 +44,7 @@ window.TZ_LANG.nl = {
   "E_NO_RESOLVED": "tarzanDNS heeft op Linux systemd-resolved nodig, en dat draait niet.",
   "E_UPDATE_MANUAL": "De update kon niet vanuit hier worden geïnstalleerd. De downloadpagina staat open in je browser.",
   "W_OVERRIDE": "Een andere app overschrijft de DNS: het systeem vraagt nog steeds eerst {ip}. Een VPN- of mesh-app (Tailscale, WARP) met een eigen DNS-instelling doet dit. Zet die instelling uit, dan werkt tarzanDNS.",
+  "W_BYPASS": "Opzoekingen komen niet bij tarzanDNS aan: een ander programma regelt de DNS op deze computer. Een VPN of DNS-tool (WARP, Tailscale, NextDNS) doet dit. Zet die uit, of zet de DNS-instelling ervan uit, dan werkt tarzanDNS.",
   "country.DE": "Duitsland",
   "country.FR": "Frankrijk",
   "country.CY": "Cyprus",

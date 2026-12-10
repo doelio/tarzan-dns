@@ -85,11 +85,24 @@ type Server struct {
 	cmu   sync.Mutex
 	cache map[string]cacheEntry
 
+	probes sync.Map
+
 	smu       sync.Mutex
 	queries   uint64
 	cacheHits uint64
 	failures  uint64
 	active    string
+}
+
+// ProbeSuffix marks names the forwarder answers itself (always "no such
+// name") and remembers. The app looks one up through the operating system to
+// learn whether the system's lookups really arrive here.
+const ProbeSuffix = ".probe.tarzandns.eu."
+
+// SawProbe reports whether a lookup for name has arrived, and forgets it.
+func (s *Server) SawProbe(name string) bool {
+	_, ok := s.probes.LoadAndDelete(strings.ToLower(dns.Fqdn(name)))
+	return ok
 }
 
 func New() *Server {
@@ -293,6 +306,12 @@ func (s *Server) handle(w dns.ResponseWriter, r *dns.Msg) {
 // Resolve answers one query from cache or the resolver set. The second value
 // names where the answer came from; the message is nil if every resolver failed.
 func (s *Server) Resolve(r *dns.Msg) (*dns.Msg, string) {
+	if len(r.Question) == 1 && strings.HasSuffix(strings.ToLower(r.Question[0].Name), ProbeSuffix) {
+		s.probes.Store(strings.ToLower(r.Question[0].Name), true)
+		m := new(dns.Msg)
+		m.SetRcode(r, dns.RcodeNameError)
+		return m, ""
+	}
 	key := cacheKey(r)
 	if m := s.cacheGet(key); m != nil {
 		s.smu.Lock()

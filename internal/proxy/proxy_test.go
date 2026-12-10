@@ -187,3 +187,19 @@ func TestAutomaticProtocolSettles(t *testing.T) {
 	}
 	t.Logf("settled on %s", got)
 }
+
+func TestProbeIsAnsweredLocally(t *testing.T) {
+	s := New()
+	q := new(dns.Msg)
+	q.SetQuestion("AbC123"+ProbeSuffix, dns.TypeA)
+	resp, _ := s.Resolve(q)
+	if resp == nil || resp.Rcode != dns.RcodeNameError {
+		t.Fatalf("probe got %v, want NXDOMAIN", resp)
+	}
+	if !s.SawProbe("abc123.probe.tarzandns.eu") {
+		t.Fatal("probe was not recorded")
+	}
+	if s.SawProbe("abc123.probe.tarzandns.eu") {
+		t.Fatal("probe was not forgotten after being read")
+	}
+}

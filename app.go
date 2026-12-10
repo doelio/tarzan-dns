@@ -2,12 +2,16 @@ package main
 
 import (
 	"context"
+	"crypto/rand"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"net"
 	"os"
 	"path/filepath"
 	"runtime"
+	"strings"
 	"sync"
 	"time"
 
@@ -81,6 +85,7 @@ func (a *App) startup(ctx context.Context) {
 		}
 	}
 	update.Cleanup()
+	go ensureShortcut()
 	a.startTray()
 	go a.watchUpdates()
 	// An update that interrupted a connection picks it up again.
@@ -342,7 +347,49 @@ func (a *App) Connect(s Settings) (Status, error) {
 	a.since = time.Now()
 	a.warning = sysdns.Check(ip)
 	a.mu.Unlock()
+	go a.watchBypass(srv, ip)
 	return a.GetStatus(), nil
+}
+
+// reaches reports whether a lookup made through the operating system arrives
+// at the forwarder. The name is random, so nothing answers it from a cache,
+// and the forwarder answers it itself, so it leaves this computer only when
+// something else is handling DNS.
+func reaches(srv *proxy.Server) bool {
+	var b [6]byte
+	rand.Read(b[:])
+	name := hex.EncodeToString(b[:]) + strings.TrimSuffix(proxy.ProbeSuffix, ".")
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancel()
+	net.DefaultResolver.LookupHost(ctx, name)
+	return srv.SawProbe(name)
+}
+
+// watchBypass keeps checking, while srv is the live forwarder, that the
+// system's lookups reach it, and warns when another program (a VPN or another
+// DNS tool) has taken them over.
+func (a *App) watchBypass(srv *proxy.Server, ip string) {
+	wait := 3 * time.Second
+	for {
+		time.Sleep(wait)
+		wait = 20 * time.Second
+		a.mu.Lock()
+		live := a.server == srv
+		a.mu.Unlock()
+		if !live {
+			return
+		}
+		ok := reaches(srv) || reaches(srv)
+		warning := sysdns.Check(ip)
+		if !ok && warning == "" {
+			warning = "W_BYPASS"
+		}
+		a.mu.Lock()
+		if a.server == srv {
+			a.warning = warning
+		}
+		a.mu.Unlock()
+	}
 }
 
 // Disconnect restores the system resolver and stops the forwarder.
