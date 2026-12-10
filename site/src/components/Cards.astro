@@ -138,5 +138,28 @@ const { t } = Astro.props;
     .ms { opacity: 1; }
     .ours { opacity: 0; }
   }
+  /* dark scheme: the drawings swap paper for the page's wells and ink for off-white; greens and reds stay */
+  @media (prefers-color-scheme: dark) {
+    article svg { background: var(--well); }
+    p { color: var(--dim); }
+    svg [fill="#fff"] { fill: #26312a; }
+    svg [fill="#0c1a12"] { fill: #e8efe9; }
+    svg [stroke="#0c1a12"] { stroke: #e8efe9; }
+    svg [fill="#17402e"] { fill: #2c7450; }
+    .enc [fill="#17402e"] { fill: #1b4a35; }
+    svg [stroke="#6b4a2b"] { stroke: #8a6340; }
+    .plain { fill: #e8efe9; }
+    .cipher { fill: #0b110d; }
+    .ms { fill: var(--leaf); }
+    .n1 .x { stroke: #e8efe9; }
+    svg .knob { fill: #f2f6f3; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .5)); }
+    .track { fill: #3c4841; }
+    .k { fill: var(--dim); }
+    .yours { fill: #e8efe9; }
+    .ours { fill: var(--leaf); }
+    @keyframes dead { 0%, 26% { fill: #2c7450; } 30%, 96% { fill: #46524b; } 100% { fill: #2c7450; } }
+    @keyframes track { 0%, 12% { fill: #3c4841; } 20%, 62% { fill: #30c55e; } 70%, 100% { fill: #3c4841; } }
+  }
+  @media (prefers-color-scheme: dark) and (prefers-reduced-motion: reduce) { .n1 circle { fill: #46524b; } }
   @media (max-width: 820px) { .cards { grid-template-columns: 1fr; max-width: 420px; margin: 0 auto; } }
 </style>
