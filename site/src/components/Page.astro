@@ -14,8 +14,11 @@ import Cards from "./Cards.astro";
 
 const lang = Astro.props.lang as Lang;
 const t = strings(lang);
-const [titleBefore, titleAfter] = t("hero.title").split("{flag}");
+// The title carries {flag} and one [bracketed] word: "regulators", which follows the flag into that country's language.
+// Text after a | in the brackets stays as it is and stays against the word: [Behörden| ab].
+const titleParts = t("hero.title").split(/(\{flag\}|\[[^\]]*\])/);
 const heroFlags = ["FR", "BE", "IT", "ES", "PT"];
+const heroWords: Record<string, string> = { FR: "régulateurs", BE: "regulatoren", IT: "regolatori", ES: "reguladores", PT: "reguladores" };
 const url = "https://tarzandns.eu" + href(lang);
 
 const windowsLogo = "M0 0h11.4v11.4H0zM12.6 0H24v11.4H12.6zM0 12.6h11.4V24H0zM12.6 12.6H24V24H12.6z";
@@ -122,9 +125,15 @@ const rows = providers.map((p) => {
     <main>
       <section class="hero wrap">
         <h1>
-          {titleBefore}<span class="flags" role="img" aria-label={t("hero.flagLabel")}>{heroFlags.map((cc) => (
-            <svg viewBox="0 3 24 18" aria-hidden="true" set:html={flags[cc]} />
-          ))}</span>{titleAfter}
+          {titleParts.map((part) => part === "{flag}" ? (
+            <span class="flags" role="img" aria-label={t("hero.flagLabel")}>{heroFlags.map((cc) => (
+              <svg viewBox="0 3 24 18" aria-hidden="true" set:html={flags[cc]} />
+            ))}</span>
+          ) : part.startsWith("[") ? (
+            <span class="regs"><span>{part.slice(1, -1).replace("|", "")}</span>{heroFlags.map((cc) => (
+              <i aria-hidden="true" data-w={heroWords[cc] + part.slice(1, -1).replace(/^[^|]*\|?/, "")} />
+            ))}</span>
+          ) : part)}
         </h1>
         <p class="sub">{t("hero.sub", { n: providers.length })}</p>
         <div class="install" id="download">
@@ -353,14 +362,22 @@ const rows = providers.map((p) => {
     box-shadow: 0 .03em .08em rgba(12, 26, 18, .3), inset 0 0 0 1px rgba(12, 26, 18, .12);
   }
   .flags svg { grid-area: 1 / 1; width: 100%; height: 100%; opacity: 0; animation: flag 12.5s infinite; }
-  .flags svg:nth-child(2) { animation-delay: 2.5s; }
-  .flags svg:nth-child(3) { animation-delay: 5s; }
-  .flags svg:nth-child(4) { animation-delay: 7.5s; }
-  .flags svg:nth-child(5) { animation-delay: 10s; }
+  /* "regulators" in the language of the flag showing: one word per flag, on the flag's own animation and delays.
+     The words share one grid cell, so the slot keeps the width of the widest and the line never moves;
+     a shorter word starts where the sentence puts it and leaves its slack behind it.
+     They are generated content: the page's own word is the only text, read aloud and shown when nothing animates. */
+  .regs { display: inline-grid; justify-items: start; position: relative; }
+  .regs span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .regs i { grid-area: 1 / 1; font-style: normal; white-space: nowrap; opacity: 0; --rise: 28%; animation: flag 12.5s infinite; }
+  .regs i::before { content: attr(data-w); }
+  .flags svg:nth-child(2), .regs i:nth-of-type(2) { animation-delay: 2.5s; }
+  .flags svg:nth-child(3), .regs i:nth-of-type(3) { animation-delay: 5s; }
+  .flags svg:nth-child(4), .regs i:nth-of-type(4) { animation-delay: 7.5s; }
+  .flags svg:nth-child(5), .regs i:nth-of-type(5) { animation-delay: 10s; }
   @keyframes flag {
-    0% { opacity: 0; transform: translateY(60%); }
+    0% { opacity: 0; transform: translateY(var(--rise, 60%)); }
     3%, 20% { opacity: 1; transform: none; }
-    23%, 100% { opacity: 0; transform: translateY(-60%); }
+    23%, 100% { opacity: 0; transform: translateY(calc(var(--rise, 60%) * -1)); }
   }
   .sub { font-size: clamp(18px, 2.2vw, 22px); color: var(--dim); margin: 26px auto 0; }
   /* install: pick a system, then terminal or file */
@@ -488,6 +505,8 @@ const rows = providers.map((p) => {
     h1 { animation: none; }
     .flags svg { animation: none; }
     .flags svg:first-child { opacity: 1; }
+    .regs i { display: none; }
+    .regs span { position: static; width: auto; height: auto; clip-path: none; }
     html { scroll-behavior: auto; }
   }
 </style>

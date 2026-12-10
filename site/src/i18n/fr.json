@@ -2,7 +2,7 @@
   "lang.name": "Français",
   "meta.title": "tarzanDNS : DNS chiffré via des résolveurs européens",
   "meta.description": "Une application pour macOS, Windows et Linux qui envoie vos requêtes DNS, chiffrées, aux résolveurs européens de votre choix, et passe au suivant quand l’un d’eux ne répond plus.",
-  "hero.title": "Semez les régulateurs {flag} avec tarzanDNS",
+  "hero.title": "Semez les [régulateurs] {flag} avec tarzanDNS",
   "hero.sub": "{n} résolveurs basés dans l’UE au choix. 100 % chiffré.",
   "hero.flagLabel": "France, Belgique, Italie, Espagne, Portugal",
   "hero.imageAlt": "La fenêtre de tarzanDNS : un interrupteur à gauche, la liste des résolveurs à droite.",
