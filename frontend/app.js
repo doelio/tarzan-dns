@@ -340,6 +340,7 @@
     const down = ups.filter((u) => !u.healthy).map((u) => u.label);
     if (status.connected && down.length) notes.push(t("notice.down", { names: down.join(", ") }));
     if (!status.connected && status.recovered && !errorText) notes.push(t("notice.recovered"));
+    if (!status.connected && status.replaced && !errorText) notes.push(t("notice.replaced", { ip: status.replaced }));
     $("notice").hidden = notes.length === 0;
     $("notice").textContent = notes.join(" ");
 

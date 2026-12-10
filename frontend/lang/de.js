@@ -38,6 +38,7 @@ window.TZ_LANG.de = {
   "notice.keepOne": "Behalte mindestens einen Resolver, solange du verbunden bist.",
   "notice.down": "{names}: keine Antwort. Die anderen werden genutzt.",
   "notice.recovered": "tarzanDNS wurde beim letzten Mal unerwartet beendet. Deine vorherigen DNS-Einstellungen sind wiederhergestellt.",
+  "notice.replaced": "Dein vorheriger DNS-Server ({ip}) antwortet nicht mehr, daher nutzt dein System jetzt automatisches DNS.",
   "E_PICK_ONE": "Wähle zuerst mindestens einen Resolver aus.",
   "E_NO_ANSWER": "Keiner der gewählten Resolver hat geantwortet, deshalb wurden deine DNS-Einstellungen nicht geändert. Prüfe deine Verbindung oder wähle andere.",
   "E_DENIED": "tarzanDNS durfte die DNS-Einstellungen nicht ändern.",

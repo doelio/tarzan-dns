@@ -39,6 +39,7 @@ window.TZ_LANG.en = {
   "notice.keepOne": "Keep at least one resolver while connected.",
   "notice.down": "{names} not answering. Using the others.",
   "notice.recovered": "tarzanDNS closed unexpectedly last time. Your previous DNS settings are back in place.",
+  "notice.replaced": "Your previous DNS server ({ip}) no longer answers, so your system is on automatic DNS instead.",
   "E_PICK_ONE": "Pick at least one resolver first.",
   "E_NO_ANSWER": "None of the selected resolvers answered, so your DNS settings were left alone. Check your connection or pick others.",
   "E_DENIED": "tarzanDNS was not allowed to change the DNS settings.",
