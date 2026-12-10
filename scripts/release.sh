@@ -27,7 +27,9 @@ sh scripts/build-mac.sh
 wails build -platform windows/amd64 -ldflags "-X main.version=$V"
 
 mkdir -p "$OUT" site/public/releases
-rm -f "$OUT"/tarzanDNS-*
+# Linux files are only replaced when Linux is rebuilt below; otherwise the
+# previous build stays downloadable instead of the links going dead.
+rm -f "$OUT"/tarzanDNS-mac.zip "$OUT"/tarzanDNS-windows.exe
 ditto -c -k --keepParent build/bin/tarzanDNS.app "$OUT/tarzanDNS-mac.zip"
 cp build/bin/tarzanDNS.exe "$OUT/tarzanDNS-windows.exe"
 set -- "darwin=$OUT/tarzanDNS-mac.zip" "windows-amd64=$OUT/tarzanDNS-windows.exe"
@@ -35,10 +37,11 @@ set -- "darwin=$OUT/tarzanDNS-mac.zip" "windows-amd64=$OUT/tarzanDNS-windows.exe
 if [ -n "$LINUX_HOST" ]; then
   rsync -az --delete -e "$SSH" --exclude site --exclude build/bin --exclude .git --exclude docs ./ "$LINUX_HOST:tarzandns/"
   $SSH "$LINUX_HOST" 'export PATH=$PATH:/usr/local/go/bin:$HOME/go/bin; sh tarzandns/scripts/build-linux.sh'
+  rm -f "$OUT"/tarzanDNS-linux-*
   rsync -az -e "$SSH" "$LINUX_HOST:tarzandns/build/bin/tarzanDNS-linux-*" "$OUT/"
   set -- "$@" "linux-amd64=$OUT/tarzanDNS-linux-amd64"
 else
-  echo "LINUX_HOST is not set: releasing without Linux."
+  echo "LINUX_HOST is not set: Linux keeps its previous build and is left out of the update manifest."
 fi
 
 go run ./cmd/release manifest -version "$V" -out site/public/releases/latest.json "$@"
