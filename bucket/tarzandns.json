@@ -1,12 +1,12 @@
 {
-    "version": "0.2.0",
+    "version": "0.2.1",
     "description": "Encrypted DNS through EU resolvers, with failover between them",
     "homepage": "https://tarzandns.eu",
     "license": "MIT",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/doelio/tarzan-dns/releases/download/v0.2.0/tarzanDNS-windows.exe#/tarzanDNS.exe",
-            "hash": "2b0c6d34d16747b0721fc27e0f8e35ae24ed482ad52a603d897a4701d0bdb32f"
+            "url": "https://github.com/doelio/tarzan-dns/releases/download/v0.2.1/tarzanDNS-windows.exe#/tarzanDNS.exe",
+            "hash": "a8e2d4b25591081924e08f5569464c068c289d459675cbe6c55a7b122cd4efe2"
         }
     },
     "bin": "tarzanDNS.exe",
