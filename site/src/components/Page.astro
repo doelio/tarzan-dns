@@ -38,14 +38,14 @@ const platforms = [
   { id: "windows", name: "Windows", url: downloads.windows, logo: windowsLogo },
   { id: "linux", name: "Linux", url: downloads.linux, logo: siLinux.path },
 ].map((p) => ({ ...p, file: fileInfo(p.url), steps: steps(t("open." + p.id)) }));
-// What to paste into a terminal, per system. Windows leads with the file:
-// Scoop is something a visitor may not have.
+// What to paste into a terminal, per system. macOS and Windows lead with the file:
+// the Mac build is notarised, and Scoop is something a visitor may not have.
 const commands: Record<string, string[]> = {
   mac: ["curl -fsSL https://tarzandns.eu/install.sh | sh"],
   linux: ["curl -fsSL https://tarzandns.eu/install.sh | sh"],
   windows: [`scoop bucket add tarzandns ${repo}`, "scoop install tarzandns"],
 };
-const lead: Record<string, string> = { mac: "terminal", linux: "terminal", windows: "download" };
+const lead: Record<string, string> = { mac: "download", linux: "terminal", windows: "download" };
 
 const rows = providers.map((p) => {
   const m = meta[p.id];
@@ -156,7 +156,7 @@ const rows = providers.map((p) => {
           {platforms.map((p) => (
             <div class="how" data-os={p.id}>
               <div class="via" role="radiogroup" aria-label={p.name}>
-                {["terminal", "download"].map((m) => (
+                {["download", "terminal"].map((m) => (
                   <label><input type="radio" name={"via-" + p.id} value={m} checked={lead[p.id] === m} />{t("via." + m)}</label>
                 ))}
               </div>
@@ -390,7 +390,7 @@ const rows = providers.map((p) => {
   }
   .sub { font-size: clamp(18px, 2.2vw, 22px); color: var(--dim); margin: 26px auto 0; }
   /* install: pick a system, then terminal or file */
-  .install { max-width: 560px; margin: 36px auto 0; text-align: left; }
+  .install { max-width: 612px; margin: 36px auto 0; text-align: left; }
   .install input { position: absolute; opacity: 0; pointer-events: none; }
   .os { display: flex; padding: 4px; gap: 2px; border-radius: 99px; background: #eef2ee; width: fit-content; margin: 0 auto 14px; }
   .os label { display: inline-flex; align-items: center; gap: 9px; padding: 9px 18px 9px 15px; border-radius: 99px; font-weight: 650; font-size: 15.5px; color: var(--dim); cursor: pointer; transition: background .15s, color .15s; }
