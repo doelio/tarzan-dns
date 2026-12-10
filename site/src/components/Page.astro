@@ -9,6 +9,7 @@ import { flags, euStars } from "../flags";
 import { downloads, version, repo } from "../config";
 import { meta, events } from "../resolvers";
 import { strings, langs, href, type Lang } from "../i18n";
+import Paint from "./Paint.astro";
 import Reaper from "./Reaper.astro";
 import Cards from "./Cards.astro";
 
@@ -205,6 +206,7 @@ const rows = providers.map((p) => {
 
       <section class="wrap leaving">
         <h2>{t("reaper.title")}</h2>
+        <Paint />
         <Reaper alt={t("reaper.alt")} next={t("reaper.next")} knock={t("reaper.knock")} />
         <ol class="events panel">
           {events.map((e) => (

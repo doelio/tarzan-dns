@@ -1,0 +1,23 @@
+---
+// The two "paint" filters shared by the illustrations: palette-knife edges and a little drag in
+// the colour, laid across (#paint) or down (#paintv); #paintd is the quieter one for dark grounds.
+// Nothing depends on them to be readable.
+const kinds = [["paint", ".016 .3", 9, 1], ["paintv", ".3 .016", 5, 1], ["paintd", ".016 .3", 9, 0.3]] as const;
+---
+
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <defs>
+    {kinds.map(([id, freq, seed, k]) => (
+      <filter id={id} x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4" result="n" />
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G" result="d" />
+        <feTurbulence type="fractalNoise" baseFrequency={freq} numOctaves="2" seed={seed} result="s" />
+        <feColorMatrix in="s" values={`0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 ${-0.8 * k} 0 0 0 ${0.43 * k}`} result="hi" />
+        <feColorMatrix in="s" values="0 0 0 0 .05 0 0 0 0 .05 0 0 0 0 .3 0 .7 0 0 -.33" result="lo" />
+        <feMerge result="t"><feMergeNode in="hi" /><feMergeNode in="lo" /></feMerge>
+        <feComposite in="t" in2="d" operator="in" result="tt" />
+        <feMerge><feMergeNode in="d" /><feMergeNode in="tt" /></feMerge>
+      </filter>
+    ))}
+  </defs>
+</svg>

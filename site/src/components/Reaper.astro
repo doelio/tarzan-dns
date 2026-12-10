@@ -1,7 +1,9 @@
 ---
 // The corridor of doors: one resolver gone per door, the next being knocked on.
+// Painted in flat patches of colour: see ../paint.ts for the hand-cut shapes.
 import { siCisco, siQuad9, siCloudflare } from "simple-icons";
 import { flags } from "../flags";
+import { cut, dabs, type Patch } from "../paint";
 
 const { alt, next, knock } = Astro.props;
 const doors = [
@@ -10,95 +12,161 @@ const doors = [
   { x: 560, name: "1.1.1.1", year: "2027", cc: "BE", icon: siCloudflare, gone: false },
   { x: 780, name: next, year: "", cc: "", icon: null, gone: false },
 ];
+
+// the wall: a patchwork, warmest where the visitor stands
+const wall: Patch[] = [
+  [4, 22, 112, 82, "p"], [280, 22, 124, 80, "y"], [400, 26, 204, 98, "u"], [600, 22, 126, 80, "p"],
+  [722, 22, 124, 58, "s"], [842, 22, 134, 84, "p"],
+  [4, 100, 60, 132, "o"], [4, 228, 60, 146, "p"],
+  [196, 78, 88, 128, "g"], [196, 292, 88, 82, "s"],
+  [414, 120, 154, 254, "y"], [414, 296, 58, 78, "o"],
+  [696, 216, 88, 82, "s"], [696, 294, 88, 80, "p"],
+  [916, 102, 60, 150, "p"], [916, 250, 60, 124, "g"],
+];
+const strokes = wall.map(([x, y, w, h], i) => dabs(x, y, w, h, i, w * h > 9000 ? 3 : 2)).join("");
+
+// Only the back layer is the picture for assistive tech. What moves sits on top of it in small
+// layers of its own, so a moving arm never makes the browser repaint the textured wall.
+const live = doors.find((d) => !d.gone && d.icon)!;
+const box = (x: number, y: number, w: number, h: number) => ({
+  viewBox: `${x} ${y} ${w} ${h}`,
+  style: `left:${(x / 9.8).toFixed(3)}%;top:${(y / 4.4).toFixed(3)}%;width:${(w / 9.8).toFixed(3)}%`,
+});
 ---
 
 <div class="scene">
-  <svg viewBox="0 0 980 440" role="img" aria-label={alt}>
-    <defs>
-      <clipPath id="round"><circle cx="12" cy="12" r="12"></circle></clipPath>
-      <linearGradient id="cloak" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stop-color="#2a2f2c"></stop><stop offset="1" stop-color="#0b0d0c"></stop>
-      </linearGradient>
-    </defs>
+  <div class="corridor">
+    <svg class="back" viewBox="0 0 980 440" role="img" aria-label={alt}>
+      <defs>
+        <clipPath id="round"><circle cx="12" cy="12" r="12"></circle></clipPath>
+      </defs>
 
-    <rect x="0" y="372" width="980" height="2" fill="#0c1a12" opacity=".12"></rect>
-
-    {doors.map((d) => (
-      <g transform={`translate(${d.x} 0)`} class={d.gone ? "door gone" : d.icon ? "door live" : "door unknown"}>
-        {d.cc && (
-          <g transform="translate(58 62)">
-            <g clip-path="url(#round)" set:html={flags[d.cc]} />
-            <circle cx="12" cy="12" r="11.5" fill="none" stroke="#0c1a12" stroke-opacity=".15" />
-          </g>
-        )}
-        <rect x="0" y="100" width="140" height="272" rx="6" fill="#e9eee9" />
-        {d.gone ? (
-          <>
-            <rect x="8" y="108" width="124" height="264" fill="#0b0d0c" />
-            <path d="M8 108 L96 126 L96 372 L8 372Z" fill="#c9d1ca" />
-            <path d="M8 108 L96 126 L96 372 L8 372Z" fill="none" stroke="#0c1a12" stroke-opacity=".18" />
-            <g transform="translate(30 176) skewY(11)">
-              <rect width="46" height="46" rx="9" fill="#fff" />
-              <svg x="9" y="9" width="28" height="28" viewBox="0 0 24 24"><path d={d.icon.path} fill={`#${d.icon.hex}`} /></svg>
-              <path d="M-4 6 50 40M-4 18 50 52M8 -4 56 28" stroke="#d43d2a" stroke-width="3.5" stroke-linecap="round" />
-            </g>
-            <path d="M92 372c4-9 26-12 44-8 20 4 40 2 52 8 6 4-2 12-20 13-30 2-70 3-92-1-10-2-12-8-8-12Z" fill="#d43d2a" transform="translate(-40 0)" />
-          </>
-        ) : (
-          <g class="leaf">
-            <rect x="8" y="108" width="124" height="264" rx="3" fill="#fff" stroke="#0c1a12" stroke-opacity=".16" />
-            <circle cx="118" cy="246" r="5" fill="#0c1a12" opacity=".55" />
-            {d.icon ? (
-              <>
-                <rect x="42" y="150" width="56" height="56" rx="11" fill="#fff" stroke="#0c1a12" stroke-opacity=".12" />
-                <svg x="52" y="160" width="36" height="36" viewBox="0 0 24 24"><path d={d.icon.path} fill={`#${d.icon.hex}`} /></svg>
-              </>
-            ) : (
-              <text x="70" y="206" text-anchor="middle" class="q">?</text>
-            )}
-          </g>
-        )}
-        <text x="70" y="404" text-anchor="middle" class="name">{d.name}</text>
-        {d.year && <text x="70" y="426" text-anchor="middle" class="year">{d.year}</text>}
+      <g class="wall" filter="url(#paint)">
+        <path class="l" d={cut(4, 22, 972, 352, 3, 3)} />
+        {wall.map(([x, y, w, h, c], i) => <path class={c} d={cut(x, y, w, h, i + 1, 4)} />)}
+        <path class="d" d={strokes} />
+        <path class="u floor" d={cut(0, 371, 980, 14, 2, 2)} />
       </g>
-    ))}
+
+      {doors.map((d, i) => (
+        <g transform={`translate(${d.x} 0)`} class={d.gone ? "door gone" : d.icon ? "door live" : "door unknown"}>
+          {d.cc && (
+            <g transform="translate(58 62)">
+              <path class="w" d="M12-5 25-1 29 12 24 25 12 29-1 25-5 12-1-1Z" />
+              <g clip-path="url(#round)" set:html={flags[d.cc]} />
+              <circle cx="12" cy="12" r="11.5" fill="none" stroke="#0c1a12" stroke-opacity=".15" />
+            </g>
+          )}
+          <path class="c frame" filter="url(#paintv)" d={cut(0, 100, 140, 273, i + 5, 2.5)} />
+          {d.gone && (
+            <>
+              <g filter="url(#paintv)">
+                <path class="k hole" d={cut(9, 109, 122, 263, i + 9, 1.5)} />
+                <path class="l" d="M8 107 97 127 95 372 9 372Z" />
+                <path class="p" d="M8 107 40 115 34 372 9 372Z" />
+                <path class="w" d="M62 250 95 256 95 372 66 372Z" />
+              </g>
+              <g transform="translate(30 176) skewY(11)">
+                <rect width="46" height="46" rx="9" fill="#fff" />
+                <svg x="9" y="9" width="28" height="28" viewBox="0 0 24 24"><path d={d.icon.path} fill={`#${d.icon.hex}`} /></svg>
+                <path class="v" d="M-6 4-3 0 52 37 49 42ZM-6 17-3 12 52 50 49 54ZM6-4 10-7 58 25 55 30Z" />
+              </g>
+              <g filter="url(#paint)">
+                <path class="v" d="M46 375 68 365 104 361 133 367 154 370 160 379 140 386 96 389 60 387 44 382Z" />
+                <path class="r" d="M66 379 118 374 152 377 140 386 96 389 60 387Z" />
+                <path class="s" d="M76 369 100 365 105 368 80 372Z" />
+              </g>
+            </>
+          )}
+          {!d.gone && !d.icon && (
+            <g class="leaf">
+              <g filter="url(#paintv)">
+                <path class="s" d={cut(9, 109, 122, 263, i + 9, 1.5)} />
+                <path class="s2" d={cut(22, 232, 96, 124, i + 3, 3)} />
+                <path class="v" d="M9 109 131 109 131 122 9 127Z" />
+                <path class="u" d="M112 240 121 238 125 246 121 254 112 252Z" />
+              </g>
+              <text x="70" y="212" text-anchor="middle" class="q">?</text>
+            </g>
+          )}
+          <text x="70" y="404" text-anchor="middle" class="name">{d.name}</text>
+          {d.year && <text x="70" y="426" text-anchor="middle" class="year">{d.year}</text>}
+        </g>
+      ))}
+    </svg>
+
+    <!-- the door being knocked on -->
+    <svg class="ov leaf live" aria-hidden="true" {...box(live.x + 2, 100, 136, 280)}>
+      <g transform={`translate(${live.x} 0)`}>
+        <g filter="url(#paintv)">
+          <path class="g" d={cut(9, 109, 122, 263, 11, 1.5)} />
+          <path class="g2" d={cut(22, 232, 96, 124, 5, 3)} />
+          <path class="f" d="M9 109 131 109 131 122 9 127Z" />
+          <path class="u" d="M112 240 121 238 125 246 121 254 112 252Z" />
+        </g>
+        <rect x="42" y="150" width="56" height="56" rx="11" fill="#fff" />
+        <svg x="52" y="160" width="36" height="36" viewBox="0 0 24 24"><path d={live.icon!.path} fill={`#${live.icon!.hex}`} /></svg>
+      </g>
+    </svg>
 
     <!-- the visitor -->
-    <g class="reaper" transform="translate(446 0)">
-      <g class="scythe">
-        <path d="M22 372 8 96" stroke="#6b4a2b" stroke-width="7" stroke-linecap="round" />
-        <path d="M6 98C38 60 96 58 136 96 96 82 50 86 12 112Z" fill="#cfd6d1" stroke="#0c1a12" stroke-opacity=".35" />
+    <svg class="ov scythe" aria-hidden="true" {...box(434, 46, 166, 334)}>
+      <g transform="translate(446 0)" filter="url(#paint)">
+        <path class="v" d="M17 372 3 99 11 96 27 372Z" />
+        <path class="w" d="M5 99 30 70 72 57 112 69 139 98 98 83 54 86 11 113Z" />
+        <path class="p" d="M11 113 54 86 98 83 139 98 104 91 58 95Z" />
       </g>
-      <path d="M58 132c-26 4-40 30-40 60 0 50-12 120-22 180h120c-6-60-12-120-14-176-2-34-16-62-44-64Z" fill="url(#cloak)" />
-      <path d="M-4 372l10-8 10 8 10-8 10 8 10-8 10 8 10-8 10 8 10-8 10 8 10-8 10 8Z" fill="#fff" />
-      <path d="M58 126c-22 0-34 18-34 40 0 18 10 30 22 34 8 3 18 3 26 0 12-5 20-16 20-34 0-22-12-40-34-40Z" fill="#141716" />
-      <ellipse cx="62" cy="168" rx="17" ry="22" fill="#000" />
-      <circle cx="56" cy="164" r="2.6" fill="#d43d2a" /><circle cx="70" cy="164" r="2.6" fill="#d43d2a" />
-      <g class="arm">
-        <path d="M70 212c14-6 28-12 44-14" stroke="#1d211f" stroke-width="20" stroke-linecap="round" fill="none" />
-        <circle cx="118" cy="197" r="7" fill="#e8e6dc" />
+    </svg>
+    <svg class="ov" aria-hidden="true" {...box(430, 104, 144, 276)}>
+      <g transform="translate(446 0)" filter="url(#paintv)">
+        <path class="k" d="M58 130 32 142 19 176 15 240 5 310-8 373 5 362 16 373 27 362 38 373 48 362 59 373 69 362 80 373 90 362 101 373 110 362 120 373 111 300 105 230 101 180 88 144Z" />
+        <path class="u" d="M32 142 19 176 15 240 5 310-8 373 5 362 16 373 27 362 38 373 42 300 46 222 48 160Z" />
+        <path class="c" d="M32 142 19 176 15 240 5 310-8 373 5 362 12 300 20 232 27 176Z" />
+        <path class="u" d="M78 244 94 234 100 300 106 350 101 373 90 362 82 300Z" />
+        <path class="u" d="M66 112 38 130 23 160 27 190 44 206 74 206 91 190 95 160 84 132Z" />
+        <path class="c" d="M66 112 38 130 23 160 27 190 38 162 48 136Z" />
+        <path class="void" d="M62 140 45 153 42 178 51 195 72 195 83 178 79 153Z" />
+        <path class="v" d="M50 164 57 160 61 167 54 171ZM67 160 74 164 70 171 63 167Z" />
       </g>
-      <g class="knock" stroke="#0c1a12" stroke-width="3" stroke-linecap="round" opacity="0">
-        <path d="M132 176l10-10M138 194h14M132 212l10 10" />
+    </svg>
+    <svg class="ov arm" aria-hidden="true" {...box(500, 150, 90, 90)}>
+      <g transform="translate(446 0)" filter="url(#paint)">
+        <path class="u" d="M64 203 111 187 118 205 72 225Z" />
+        <path class="c" d="M64 203 111 187 113 193 67 210Z" />
+        <path class="w" d="M111 188 124 189 128 199 121 208 113 205Z" />
       </g>
-      <text x="150" y="150" class="kk">{knock}</text>
-    </g>
-  </svg>
+    </svg>
+    <svg class="ov" aria-hidden="true" {...box(570, 120, 240, 120)}>
+      <g transform="translate(446 0)">
+        <path class="knock" stroke-width="4" stroke-linecap="round" opacity="0" d="M132 176l10-10M138 194h14M132 212l10 10" />
+        <text x="150" y="150" class="kk">{knock}</text>
+      </g>
+    </svg>
+  </div>
 </div>
 
 <style>
   .scene { overflow-x: auto; margin: 0 -24px; padding: 0 24px; }
-  svg { display: block; width: 100%; min-width: 660px; height: auto; }
+  .corridor { position: relative; min-width: 660px; }
+  .back { display: block; width: 100%; height: auto; }
+  .ov { position: absolute; height: auto; pointer-events: none; will-change: transform; }
+  /* the paint box */
+  .u { fill: #1d2180; } .c { fill: #2c4fd2; } .p { fill: #8f9ef0; } .l { fill: #c3c9f8; }
+  .y { fill: #f9df3e; } .y2 { fill: #fbea7c; } .g { fill: #62c24c; } .g2 { fill: #93d873; } .f { fill: #1f8148; } .o { fill: #f3922f; }
+  .v { fill: #e3432a; } .r { fill: #b32b1b; } .s { fill: #f5aaa0; } .s2 { fill: #f9c9c0; }
+  .w { fill: #f6f2e6; } .k { fill: #0e1040; } .void { fill: #06071c; }
+  .d { fill: none; stroke: #fff; stroke-opacity: .17; stroke-width: 9; }
+
   .name { font-size: 19px; font-weight: 650; fill: #0c1a12; }
   .year { font-size: 15px; fill: #5c6a62; font-variant-numeric: tabular-nums; }
-  .q { font-size: 64px; font-weight: 700; fill: #0c1a12; opacity: .22; }
+  .q { font-size: 72px; font-weight: 700; fill: #1d2180; }
   .unknown .name { fill: #d43d2a; }
-  .kk { font-size: 15px; font-weight: 600; fill: #0c1a12; opacity: 0; font-style: italic; }
-
-  .arm { transform-origin: 70px 212px; animation: knock 2.6s infinite; }
+  .knock { stroke: #0e1040; }
+  .kk { font-size: 15px; font-weight: 600; fill: #0e1040; opacity: 0; font-style: italic; }
+  .arm { transform-origin: 17.78% 68.89%; animation: knock 2.6s infinite; }
   .knock, .kk { animation: rap 2.6s infinite; }
-  .live .leaf { animation: shake 2.6s infinite; }
-  .scythe { transform-origin: 22px 372px; animation: sway 5.2s ease-in-out infinite; }
+  .leaf.live { animation: shake 2.6s infinite; }
+  .scythe { transform-origin: 20.48% 97.6%; animation: sway 5.2s ease-in-out infinite; }
   @keyframes knock {
     0%, 10%, 20%, 30%, 100% { transform: rotate(0); }
     5%, 15%, 25% { transform: rotate(-16deg); }
@@ -109,32 +177,27 @@ const doors = [
   }
   @keyframes shake {
     0%, 9%, 13%, 19%, 23%, 29%, 33%, 100% { transform: translateX(0); }
-    11%, 21%, 31% { transform: translateX(2px); }
+    11%, 21%, 31% { transform: translateX(1.47%); }
   }
   @keyframes sway { 0%, 100% { transform: rotate(-1.5deg); } 50% { transform: rotate(1.5deg); } }
   @media (prefers-reduced-motion: reduce) {
-    .arm, .knock, .kk, .live .leaf, .scythe { animation: none; }
+    .arm, .knock, .kk, .leaf.live, .scythe { animation: none; }
     .knock, .kk { opacity: 1; }
   }
 
-  /* dark scheme: the corridor at night. Doors and frames go dark, openings stay the darkest thing,
-     the visitor is lifted off the page with a lighter cloak and a rim. Flags and logos keep their colours. */
+  /* dark scheme: the corridor at night. The wall sinks into deep blues and greens, the frames and the
+     visitor's patch of wall keep their light. Flags and logos keep their colours. */
   @media (prefers-color-scheme: dark) {
-    .name, .kk, .q { fill: #e8efe9; }
+    .name { fill: #e8efe9; }
     .year { fill: #a7b3ab; }
     .unknown .name { fill: #f46d5c; }
-    svg [fill="#0c1a12"] { fill: #e8efe9; }
     svg [stroke="#0c1a12"] { stroke: #e8efe9; }
-    svg [fill="#e9eee9"] { fill: #2a352e; }
-    svg [fill="#0b0d0c"] { fill: #030504; }
-    svg [fill="#c9d1ca"] { fill: #4a5750; }
-    .leaf > rect:first-child { fill: #18211b; stroke-opacity: .22; }
-    .leaf > rect + circle + rect, .gone rect[rx="9"] { fill: #f2f6f3; }
-    #cloak stop:first-child { stop-color: #56615a; }
-    #cloak stop:last-child { stop-color: #262d29; }
-    .reaper > path[fill="url(#cloak)"] { stroke: rgba(232, 239, 233, .2); }
-    .reaper > path[fill="#fff"] { fill: var(--bg); }
-    .reaper > path[fill="#141716"] { fill: #1a1f1c; }
-    .arm path { stroke: #3d4741; }
+    .wall .l { fill: #1a1d62; } .wall .p { fill: #262b8c; } .wall .c { fill: #1b3396; } .wall .u { fill: #0a0c36; }
+    .wall .g { fill: #1d6b45; } .wall .s { fill: #7a3565; } .wall .o { fill: #dd742a; } .wall .y { fill: #eec22f; }
+    .wall .floor { fill: #05061a; }
+    .wall { filter: url(#paintd); }
+    .d { stroke-opacity: .06; }
+    .frame { fill: #8f9ef0; }
+    .hole { fill: #05061a; }
   }
 </style>
