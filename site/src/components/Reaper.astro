@@ -116,4 +116,25 @@ const doors = [
     .arm, .knock, .kk, .live .leaf, .scythe { animation: none; }
     .knock, .kk { opacity: 1; }
   }
+
+  /* dark scheme: the corridor at night. Doors and frames go dark, openings stay the darkest thing,
+     the visitor is lifted off the page with a lighter cloak and a rim. Flags and logos keep their colours. */
+  @media (prefers-color-scheme: dark) {
+    .name, .kk, .q { fill: #e8efe9; }
+    .year { fill: #a7b3ab; }
+    .unknown .name { fill: #f46d5c; }
+    svg [fill="#0c1a12"] { fill: #e8efe9; }
+    svg [stroke="#0c1a12"] { stroke: #e8efe9; }
+    svg [fill="#e9eee9"] { fill: #2a352e; }
+    svg [fill="#0b0d0c"] { fill: #030504; }
+    svg [fill="#c9d1ca"] { fill: #4a5750; }
+    .leaf > rect:first-child { fill: #18211b; stroke-opacity: .22; }
+    .leaf > rect + circle + rect, .gone rect[rx="9"] { fill: #f2f6f3; }
+    #cloak stop:first-child { stop-color: #56615a; }
+    #cloak stop:last-child { stop-color: #262d29; }
+    .reaper > path[fill="url(#cloak)"] { stroke: rgba(232, 239, 233, .2); }
+    .reaper > path[fill="#fff"] { fill: var(--bg); }
+    .reaper > path[fill="#141716"] { fill: #1a1f1c; }
+    .arm path { stroke: #3d4741; }
+  }
 </style>
