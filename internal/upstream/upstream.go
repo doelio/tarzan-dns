@@ -1,4 +1,5 @@
-// Package upstream talks to one encrypted DNS resolver over DoH, DoT or DoQ.
+// Package upstream talks to one encrypted DNS resolver over DoH, DoT or DoQ,
+// or over Oblivious DoH through a relay.
 //
 // Connections are dialled straight to known IP addresses, with the TLS
 // certificate checked against the resolver's hostname. That keeps the client
@@ -37,6 +38,10 @@ type Spec struct {
 	DoTHost   string // hostname, empty if unsupported
 	DoQ       string // host:port, empty if unsupported
 	Bootstrap []string
+	// ODoH is the resolver's Oblivious DoH URL, reached only through one of
+	// Relays. Empty if unsupported.
+	ODoH   string
+	Relays []Relay
 }
 
 type Client struct {
@@ -46,7 +51,11 @@ type Client struct {
 	dotPool  chan *dns.Conn
 
 	mu       sync.Mutex
-	resolved []string // addresses found through the fallback resolver
+	resolved map[string][]string // addresses found through the fallback resolver, by host
+
+	omu    sync.Mutex
+	okey   *odohKey
+	orelay int // index of the relay in use
 
 	qmu   sync.Mutex
 	qconn *quic.Conn
@@ -54,8 +63,8 @@ type Client struct {
 }
 
 func New(spec Spec, fallback Resolver) *Client {
-	c := &Client{spec: spec, fallback: fallback, dotPool: make(chan *dns.Conn, 4)}
-	if spec.DoH != "" {
+	c := &Client{spec: spec, fallback: fallback, dotPool: make(chan *dns.Conn, 4), resolved: map[string][]string{}}
+	if spec.DoH != "" || spec.ODoH != "" {
 		c.http = &http.Client{
 			Timeout: 6 * time.Second,
 			Transport: &http.Transport{
@@ -89,20 +98,95 @@ func (c *Client) Protocols() []string {
 	if c.spec.DoQ != "" {
 		p = append(p, ProtoDoQ)
 	}
+	if c.spec.ODoH != "" && len(c.spec.Relays) > 0 {
+		p = append(p, ProtoODoH)
+	}
 	return p
 }
 
-// Exchange sends the query over the given protocol.
+// Exchange sends the query over the given protocol. What goes out is not the
+// query as it came in but a copy rebuilt by prepare.
 func (c *Client) Exchange(ctx context.Context, m *dns.Msg, proto string) (*dns.Msg, error) {
+	q := prepare(m)
+	var out *dns.Msg
+	var err error
 	switch proto {
 	case ProtoDoH:
-		return c.exchangeDoH(ctx, m)
+		out, err = c.exchangeDoH(ctx, q)
 	case ProtoDoT:
-		return c.exchangeDoT(ctx, m)
+		out, err = c.exchangeDoT(ctx, q)
 	case ProtoDoQ:
-		return c.exchangeDoQ(ctx, m)
+		out, err = c.exchangeDoQ(ctx, q)
+	case ProtoODoH:
+		out, err = c.exchangeODoH(ctx, q)
+	default:
+		return nil, fmt.Errorf("unknown protocol %q", proto)
 	}
-	return nil, fmt.Errorf("unknown protocol %q", proto)
+	if err != nil {
+		return nil, err
+	}
+	tidy(out, m.IsEdns0() != nil)
+	return out, nil
+}
+
+// padBlock is the size queries are padded up to a multiple of (RFC 8467).
+const padBlock = 128
+
+// prepare rebuilds a query so that it tells the resolver, and anyone timing
+// or measuring the encrypted connection, as little as it can:
+//
+//   - only the question and the flags that change the answer are kept;
+//     whatever else the asking program attached (cookies, its own options)
+//     stays on this computer;
+//   - it asks the resolver not to pass any part of this computer's address on
+//     to the name servers it consults (RFC 7871, a client subnet of /0);
+//   - it is padded to a multiple of 128 bytes, so that the length of the
+//     encrypted message does not give the length of the name away.
+func prepare(m *dns.Msg) *dns.Msg {
+	q := new(dns.Msg)
+	q.Id = m.Id
+	q.RecursionDesired = m.RecursionDesired
+	q.CheckingDisabled = m.CheckingDisabled
+	q.AuthenticatedData = m.AuthenticatedData
+	q.Question = append([]dns.Question{}, m.Question...)
+	opt := &dns.OPT{Hdr: dns.RR_Header{Name: ".", Rrtype: dns.TypeOPT}}
+	opt.SetUDPSize(1232)
+	if in := m.IsEdns0(); in != nil && in.Do() {
+		opt.SetDo()
+	}
+	opt.Option = []dns.EDNS0{&dns.EDNS0_SUBNET{Code: dns.EDNS0SUBNET, Family: 1, SourceNetmask: 0, Address: net.IPv4zero}}
+	q.Extra = []dns.RR{opt}
+	// The padding option itself is four bytes before any padding.
+	if n := q.Len() + 4; n%padBlock != 0 {
+		opt.Option = append(opt.Option, &dns.EDNS0_PADDING{Padding: make([]byte, padBlock-n%padBlock)})
+	} else {
+		opt.Option = append(opt.Option, &dns.EDNS0_PADDING{})
+	}
+	return q
+}
+
+// tidy removes from an answer what was only there because of prepare: the
+// resolver's own padding and subnet echo, and the whole options record when
+// the asking program did not send one.
+func tidy(out *dns.Msg, hadOptions bool) {
+	for i, rr := range out.Extra {
+		opt, ok := rr.(*dns.OPT)
+		if !ok {
+			continue
+		}
+		if !hadOptions {
+			out.Extra = append(out.Extra[:i], out.Extra[i+1:]...)
+			return
+		}
+		kept := opt.Option[:0]
+		for _, o := range opt.Option {
+			if c := o.Option(); c != dns.EDNS0PADDING && c != dns.EDNS0SUBNET {
+				kept = append(kept, o)
+			}
+		}
+		opt.Option = kept
+		return
+	}
 }
 
 func (c *Client) Close() {
@@ -141,6 +225,7 @@ func (c *Client) exchangeDoH(ctx context.Context, m *dns.Msg) (*dns.Msg, error) 
 	}
 	req.Header.Set("Content-Type", "application/dns-message")
 	req.Header.Set("Accept", "application/dns-message")
+	req.Header.Set("User-Agent", "") // nothing that says which program this is
 	resp, err := c.http.Do(req)
 	if err != nil {
 		return nil, err
@@ -302,7 +387,7 @@ func (c *Client) quicConn(ctx context.Context) (*quic.Conn, error) {
 		return nil, err
 	}
 	c.mu.Lock()
-	addrs := append(append([]string{}, c.spec.Bootstrap...), c.resolved...)
+	addrs := append(append([]string{}, c.spec.Bootstrap...), c.resolved[host]...)
 	c.mu.Unlock()
 	if c.qgood != "" {
 		addrs = append([]string{c.qgood}, addrs...)
@@ -311,7 +396,7 @@ func (c *Client) quicConn(ctx context.Context) (*quic.Conn, error) {
 	if err != nil && c.fallback != nil {
 		if found, ferr := c.fallback(ctx, host); ferr == nil && len(found) > 0 {
 			c.mu.Lock()
-			c.resolved = found
+			c.resolved[host] = found
 			c.mu.Unlock()
 			conn, good, err = c.quicDial(ctx, found, host, port)
 		}
@@ -342,17 +427,19 @@ func (c *Client) quicDial(ctx context.Context, addrs []string, host, port string
 	return nil, "", lastErr
 }
 
-// dial connects to the resolver's host on the given port, using bootstrap
-// addresses first and the fallback resolver only if all of them fail.
+// dial connects to one of this resolver's hosts (or one of its relays) on the
+// given port, using the bootstrap addresses known for that host first and the
+// fallback resolver only if all of them fail.
 func (c *Client) dial(ctx context.Context, host, port string) (net.Conn, error) {
 	if ip := net.ParseIP(host); ip != nil {
 		return race(ctx, []string{host}, port)
 	}
-	if !c.ownHost(host) {
+	known, ok := c.bootstrap(host)
+	if !ok {
 		return nil, fmt.Errorf("refusing to dial unexpected host %q", host)
 	}
 	c.mu.Lock()
-	addrs := append(append([]string{}, c.spec.Bootstrap...), c.resolved...)
+	addrs := append(append([]string{}, known...), c.resolved[host]...)
 	c.mu.Unlock()
 	conn, err := race(ctx, addrs, port)
 	if err == nil || c.fallback == nil {
@@ -363,24 +450,34 @@ func (c *Client) dial(ctx context.Context, host, port string) (net.Conn, error) 
 		return nil, err
 	}
 	c.mu.Lock()
-	c.resolved = found
+	c.resolved[host] = found
 	c.mu.Unlock()
 	return race(ctx, found, port)
 }
 
-func (c *Client) ownHost(host string) bool {
-	if host == c.spec.DoTHost {
-		return true
-	}
-	if h, _, err := net.SplitHostPort(c.spec.DoQ); err == nil && h == host {
-		return true
-	}
-	if c.spec.DoH != "" {
-		if u, err := url.Parse(c.spec.DoH); err == nil && u.Hostname() == host {
-			return true
+// bootstrap returns the addresses known in advance for host, and whether host
+// is one this client has any business connecting to.
+func (c *Client) bootstrap(host string) ([]string, bool) {
+	for _, r := range c.spec.Relays {
+		if u, err := url.Parse(r.URL); err == nil && u.Hostname() == host {
+			return r.Bootstrap, true
 		}
 	}
-	return false
+	if host == c.spec.DoTHost {
+		return c.spec.Bootstrap, true
+	}
+	if h, _, err := net.SplitHostPort(c.spec.DoQ); err == nil && h == host {
+		return c.spec.Bootstrap, true
+	}
+	for _, raw := range []string{c.spec.DoH, c.spec.ODoH} {
+		if raw == "" {
+			continue
+		}
+		if u, err := url.Parse(raw); err == nil && u.Hostname() == host {
+			return c.spec.Bootstrap, true
+		}
+	}
+	return nil, false
 }
 
 // race dials the addresses in order, starting the next one 250 ms after the

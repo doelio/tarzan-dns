@@ -1,10 +1,13 @@
 // Package proxy is the local DNS forwarder. It answers plain DNS on the
-// loopback interface and forwards every query over DoH or DoT to a set of
+// loopback interface and forwards every query, encrypted, to a set of
 // upstream resolvers, failing over between them.
 package proxy
 
 import (
 	"context"
+	"crypto/rand"
+	"crypto/sha256"
+	"encoding/binary"
 	"errors"
 	"fmt"
 	"net"
@@ -15,6 +18,7 @@ import (
 	"time"
 
 	"github.com/miekg/dns"
+	"golang.org/x/net/publicsuffix"
 
 	"tarzandns/internal/upstream"
 )
@@ -22,6 +26,10 @@ import (
 const (
 	ModePriority = "priority" // use the set in order, fail over down the list
 	ModeFastest  = "fastest"  // use whichever resolver is answering quickest
+	// ModeSpread gives each website to one resolver of the set and keeps it
+	// there, so that every resolver sees a share of the lookups and none sees
+	// them all.
+	ModeSpread = "spread"
 
 	cacheMax     = 5000
 	queryLimit   = 5 * time.Second
@@ -77,6 +85,7 @@ type Server struct {
 	mu        sync.RWMutex
 	upstreams []*Upstream
 	mode      string
+	secret    [16]byte // keys the split of sites over resolvers in ModeSpread
 
 	udp, tcp     *dns.Server
 	extra        []*dns.Server // IPv6 loopback listeners, where available
@@ -106,14 +115,33 @@ func (s *Server) SawProbe(name string) bool {
 }
 
 func New() *Server {
-	return &Server{cache: map[string]cacheEntry{}, mode: ModePriority}
+	s := &Server{cache: map[string]cacheEntry{}, mode: ModePriority}
+	rand.Read(s.secret[:])
+	return s
+}
+
+// SetSecret fixes the key that decides which resolver gets which site in
+// ModeSpread. With the same key a site goes to the same resolver on every
+// run, so over the months each resolver still sees only its own share.
+// Without one, the split is different on every start.
+func (s *Server) SetSecret(key [16]byte) {
+	s.mu.Lock()
+	s.secret = key
+	s.mu.Unlock()
+}
+
+// ValidMode returns mode if it is one of the known ones, and ModePriority otherwise.
+func ValidMode(mode string) string {
+	switch mode {
+	case ModeFastest, ModeSpread:
+		return mode
+	}
+	return ModePriority
 }
 
 // SetPool replaces the active resolver set. Safe to call while serving.
 func (s *Server) SetPool(ups []*Upstream, mode string) {
-	if mode != ModeFastest {
-		mode = ModePriority
-	}
+	mode = ValidMode(mode)
 	s.mu.Lock()
 	old := s.upstreams
 	s.upstreams, s.mode = ups, mode
@@ -190,10 +218,6 @@ func (u *Upstream) warm() {
 // should point at. Port 53 on loopback is tried first; where the OS forbids
 // that without privileges it falls back to something it allows.
 func (s *Server) Start() (ip string, port int, err error) {
-	type attempt struct {
-		addr         string
-		loopbackOnly bool
-	}
 	attempts := []attempt{{"127.0.0.1:53", false}}
 	switch runtime.GOOS {
 	case "darwin":
@@ -204,6 +228,26 @@ func (s *Server) Start() (ip string, port int, err error) {
 		// systemd-resolved accepts a custom port, so no privileges needed.
 		attempts = append(attempts, attempt{"127.0.0.1:5354", false})
 	}
+	return s.listen(attempts)
+}
+
+// StartAt binds the listener on one given address, such as 127.0.0.1:5353 or
+// 0.0.0.0:53, and answers whoever can reach it.
+func (s *Server) StartAt(addr string) (ip string, port int, err error) {
+	host, _, err := net.SplitHostPort(addr)
+	if err != nil {
+		return "", 0, err
+	}
+	_, port, err = s.listen([]attempt{{addr, false}})
+	return host, port, err
+}
+
+type attempt struct {
+	addr         string
+	loopbackOnly bool
+}
+
+func (s *Server) listen(attempts []attempt) (ip string, port int, err error) {
 	var errs []string
 	for _, a := range attempts {
 		pc, uerr := net.ListenPacket("udp4", a.addr)
@@ -348,12 +392,23 @@ func (s *Server) Resolve(r *dns.Msg) (*dns.Msg, string) {
 	return resp, up.Label
 }
 
-// order returns the resolvers to try: healthy ones first (by position or by
-// speed), then cooling-down ones as a last resort.
-func (s *Server) order() []*Upstream {
+// site is the part of a name that one website's lookups share: the registered
+// domain, so www.example.co.uk and cdn.example.co.uk both give example.co.uk.
+func site(name string) string {
+	name = strings.ToLower(strings.TrimSuffix(name, "."))
+	if d, err := publicsuffix.EffectiveTLDPlusOne(name); err == nil {
+		return d
+	}
+	return name
+}
+
+// order returns the resolvers to try for a name: healthy ones first (by
+// position, by speed, or by the name's own ranking of them), then
+// cooling-down ones as a last resort.
+func (s *Server) order(name string) []*Upstream {
 	s.mu.RLock()
 	ups := append([]*Upstream{}, s.upstreams...)
-	mode := s.mode
+	mode, secret := s.mode, s.secret
 	s.mu.RUnlock()
 	now := time.Now()
 	var healthy, cooling []*Upstream
@@ -367,8 +422,25 @@ func (s *Server) order() []*Upstream {
 			cooling = append(cooling, u)
 		}
 	}
-	if mode == ModeFastest {
+	switch mode {
+	case ModeFastest:
 		sort.SliceStable(healthy, func(i, j int) bool { return healthy[i].speed() < healthy[j].speed() })
+	case ModeSpread:
+		// Each site ranks the resolvers in its own fixed order (rendezvous
+		// hashing). Its lookups go to the first; if that one is down they move
+		// to the second, and only that site's lookups move.
+		d := site(name)
+		rank := func(u *Upstream) uint64 {
+			h := sha256.New()
+			h.Write(secret[:])
+			h.Write([]byte(d))
+			h.Write([]byte{0})
+			h.Write([]byte(u.Key))
+			return binary.BigEndian.Uint64(h.Sum(nil))
+		}
+		for _, list := range [][]*Upstream{healthy, cooling} {
+			sort.SliceStable(list, func(i, j int) bool { return rank(list[i]) > rank(list[j]) })
+		}
 	}
 	return append(healthy, cooling...)
 }
@@ -385,7 +457,11 @@ func (u *Upstream) speed() float64 {
 // timeout. Attempts that lose are left to finish, which is how a dead
 // resolver gets noticed and put on cool-down.
 func (s *Server) forward(ctx context.Context, r *dns.Msg) (*dns.Msg, *Upstream, error) {
-	ups := s.order()
+	name := ""
+	if len(r.Question) > 0 {
+		name = r.Question[0].Name
+	}
+	ups := s.order(name)
 	if len(ups) == 0 {
 		return nil, nil, errors.New("no resolvers selected")
 	}

@@ -52,3 +52,39 @@ func Find(key string) (Provider, Variant, bool) {
 	}
 	return Provider{}, Variant{}, false
 }
+
+//go:embed oblivious.json
+var rawOblivious []byte
+
+// Relay passes sealed Oblivious DoH queries on to a resolver.
+type Relay struct {
+	ID        string   `json:"id"`
+	Name      string   `json:"name"`
+	Where     string   `json:"where"`
+	CC        string   `json:"cc"`
+	URL       string   `json:"url"`
+	Bootstrap []string `json:"bootstrap"`
+}
+
+// Target is a resolver reached through a relay.
+type Target struct {
+	ID        string   `json:"id"`
+	Name      string   `json:"name"`
+	CC        string   `json:"cc"`
+	ODoH      string   `json:"odoh"`
+	Bootstrap []string `json:"bootstrap"`
+}
+
+// Oblivious returns the relays and the resolvers behind them, taken from the
+// DNSCrypt project's public lists (December 2026). No relay is run by the
+// operator of a resolver it is paired with here.
+func Oblivious() (relays []Relay, targets []Target) {
+	var o struct {
+		Relays  []Relay  `json:"relays"`
+		Targets []Target `json:"targets"`
+	}
+	if err := json.Unmarshal(rawOblivious, &o); err != nil {
+		panic("catalog: " + err.Error())
+	}
+	return o.Relays, o.Targets
+}

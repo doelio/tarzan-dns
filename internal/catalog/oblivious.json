@@ -1,0 +1,11 @@
+{
+  "relays": [
+    {"id": "numa", "name": "Numa", "where": "Germany", "url": "https://odoh-relay.numa.rs/relay", "bootstrap": ["178.104.229.30"], "cc": "DE"},
+    {"id": "sh2o", "name": "sh2o", "where": "Spain", "url": "https://odoh-relay.sh2o.link/proxy", "bootstrap": ["161.22.44.208"], "cc": "ES"}
+  ],
+  "targets": [
+    {"id": "dnscrypt-fra", "name": "dnscry.pt Frankfurt", "odoh": "https://fra01.dnscry.pt/dns-query", "bootstrap": ["45.82.120.61", "2a0e:6a80:3:669::"], "cc": "DE"},
+    {"id": "dnscrypt-dus", "name": "dnscry.pt Düsseldorf", "odoh": "https://dus01.dnscry.pt/dns-query", "bootstrap": ["5.175.180.171", "2a0f:6284:4300:101::12a5"], "cc": "DE"},
+    {"id": "dnscrypt-ams", "name": "dnscry.pt Amsterdam", "odoh": "https://ams01.dnscry.pt/dns-query", "bootstrap": ["198.140.141.46", "2a03:94e3:222b::1032"], "cc": "NL"}
+  ]
+}

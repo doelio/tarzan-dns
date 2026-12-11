@@ -338,3 +338,8 @@ h3 { font-size: 12px; font-weight: 500; color: var(--dim); margin: 14px 4px 7px;
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }
+
+/* Options that do not apply while lookups go through a relay. */
+.seg[aria-disabled="true"] { opacity: .4; }
+.seg[aria-disabled="true"] button { cursor: default; }
+#obl { margin-bottom: 18px; }

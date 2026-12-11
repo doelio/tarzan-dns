@@ -7,6 +7,8 @@ V=$(cat VERSION)
 ARCH=$(dpkg --print-architecture)
 wails build -tags webkit2_41 -ldflags "-X main.version=$V"
 cp build/bin/tarzanDNS "build/bin/tarzanDNS-linux-$ARCH"
+# The version without a window: no GTK or WebKit, one static file.
+CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.version=$V" -o "build/bin/tarzand-linux-$ARCH" ./cmd/tarzand
 
 D=$(mktemp -d)
 install -Dm755 build/bin/tarzanDNS "$D/usr/bin/tarzandns"
@@ -34,7 +36,7 @@ Priority: optional
 Homepage: https://tarzandns.eu
 Description: Encrypted DNS through EU resolvers
  Sends DNS lookups over HTTPS, TLS or QUIC to EU resolvers you choose,
- and moves to the next one when one stops answering.
+ and asks the next one if the first fails.
 CONTROL
 dpkg-deb --root-owner-group --build "$D" "build/bin/tarzanDNS-linux-$ARCH.deb" >/dev/null
 rm -rf "$D"

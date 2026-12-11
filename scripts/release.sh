@@ -37,8 +37,8 @@ set -- "darwin=$OUT/tarzanDNS-mac.zip" "windows-amd64=$OUT/tarzanDNS-windows.exe
 if [ -n "$LINUX_HOST" ]; then
   rsync -az --delete -e "$SSH" --exclude site --exclude build/bin --exclude .git --exclude docs ./ "$LINUX_HOST:tarzandns/"
   $SSH "$LINUX_HOST" 'export PATH=$PATH:/usr/local/go/bin:$HOME/go/bin; sh tarzandns/scripts/build-linux.sh'
-  rm -f "$OUT"/tarzanDNS-linux-*
-  rsync -az -e "$SSH" "$LINUX_HOST:tarzandns/build/bin/tarzanDNS-linux-*" "$OUT/"
+  rm -f "$OUT"/tarzanDNS-linux-* "$OUT"/tarzand-linux-*
+  rsync -az -e "$SSH" "$LINUX_HOST:tarzandns/build/bin/tarzanDNS-linux-*" "$LINUX_HOST:tarzandns/build/bin/tarzand-linux-*" "$OUT/"
   set -- "$@" "linux-amd64=$OUT/tarzanDNS-linux-amd64"
 else
   echo "LINUX_HOST is not set: Linux keeps its previous build and is left out of the update manifest."
@@ -46,7 +46,7 @@ fi
 
 go run ./cmd/release manifest -version "$V" -out site/public/releases/latest.json "$@"
 # The list install.sh checks its download against.
-(cd "$OUT" && shasum -a 256 tarzanDNS-* > SHA256SUMS)
+(cd "$OUT" && shasum -a 256 tarzanDNS-* tarzand-* > SHA256SUMS)
 # Scoop installs the Windows build from the GitHub release of this version.
 WINSHA=$(shasum -a 256 "$OUT/tarzanDNS-windows.exe" | cut -d' ' -f1)
 sed -i '' -e "s/\"version\": \"[^\"]*\"/\"version\": \"$V\"/" \
@@ -56,7 +56,7 @@ sed -i '' -e "s/\"version\": \"[^\"]*\"/\"version\": \"$V\"/" \
 if command -v gh >/dev/null 2>&1; then
   git add VERSION wails.json site/src/config.ts site/public/releases/latest.json bucket/tarzandns.json
   git commit -m "Release $V" && git push
-  gh release create "v$V" "$OUT"/tarzanDNS-* "$OUT/SHA256SUMS" --title "tarzanDNS $V" --generate-notes
+  gh release create "v$V" "$OUT"/tarzanDNS-* "$OUT"/tarzand-* "$OUT/SHA256SUMS" --title "tarzanDNS $V" --generate-notes
 else
   echo "gh is not installed: commit, push and create the GitHub release v$V by hand."
 fi

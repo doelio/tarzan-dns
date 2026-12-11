@@ -3,6 +3,7 @@
   const $ = (id) => document.getElementById(id);
 
   const PROTO_NAMES = { DoH: "HTTPS", DoT: "TLS", DoQ: "QUIC" };
+  const OBLIVIOUS = "@oblivious"; // the detail view that explains the relay option
 
   // ----- language -----
   const LANGS = ["en", "fr", "es", "nl", "de"];
@@ -31,6 +32,8 @@
     LT: '<rect width="24" height="8" fill="#fdb913"/><rect y="8" width="24" height="8" fill="#006a44"/><rect y="16" width="24" height="8" fill="#c1272d"/>',
     LV: '<rect width="24" height="24" fill="#9e3039"/><rect y="9.6" width="24" height="4.8" fill="#fff"/>',
     CZ: '<rect width="24" height="12" fill="#fff"/><rect y="12" width="24" height="12" fill="#d7141a"/><path d="M0 0 12 12 0 24Z" fill="#11457e"/>',
+    NL: '<rect width="24" height="8" fill="#ae1c28"/><rect y="8" width="24" height="8" fill="#fff"/><rect y="16" width="24" height="8" fill="#21468b"/>',
+    ES: '<rect width="24" height="24" fill="#aa151b"/><rect y="6" width="24" height="12" fill="#f1bf00"/>',
     CY: '<rect width="24" height="24" fill="#fff"/><path d="M5 12.3c1-2 4-2.4 6.500-2.200 2-.2 4.500-1.400 8-2.600-1.200 1.800-2.900 3-3.900 4-.6 1.200-2.200 2-3.800 1.800-1.200 1-2.800.8-3.400 0-1.400.4-2.800 0-3.400-1Z" fill="#d57800"/><path d="M8 16.500c1.500 1.300 3 1.600 4 1.600s2.500-.3 4-1.600" fill="none" stroke="#4e5b31" stroke-width="1.200" stroke-linecap="round"/>',
   };
   const flag = (cc, size) => {
@@ -43,6 +46,7 @@
   const INFO = '<svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7.200"/><path d="M9 8.200v4.300"/><circle cx="9" cy="5.600" r=".5" fill="currentColor"/></svg>';
 
   let catalog = [];
+  let oblivious = { relays: [], targets: [] };
   let settings = { selection: [], mode: "priority", protocol: "auto" };
   let chosen = {};   // provider id -> variant id
   let speeds = {};   // key -> probe result
@@ -171,18 +175,101 @@
     return li;
   }
 
+  // Turns the relay option on or off. Off needs a resolver to go back to.
+  function toggleOblivious() {
+    if (settings.oblivious && status.connected && settings.selection.length === 0) {
+      errorText = "notice.keepOne";
+      return render();
+    }
+    settings.oblivious = !settings.oblivious;
+    errorText = "";
+    save();
+    render();
+  }
+
+  // One switch above the list. While it is on, the list gives way to the
+  // route the lookups take: the relay, then the resolvers behind it.
+  function renderOblivious() {
+    const on = !!settings.oblivious;
+    const row = el("li", "row");
+    const label = el("div", "label");
+    label.appendChild(el("b", null, t("obl.title")));
+    label.appendChild(el("span", null, t("obl.sub")));
+    row.appendChild(label);
+    const info = el("button", "info");
+    info.type = "button";
+    info.innerHTML = INFO;
+    info.setAttribute("aria-label", t("about", { name: "Oblivious DoH" }));
+    info.addEventListener("click", () => openDetail(OBLIVIOUS));
+    row.appendChild(info);
+    row.appendChild(smallSwitch(on, t("obl.title"), toggleOblivious));
+    $("obl").replaceChildren(row);
+
+    const path = $("obl-path");
+    path.hidden = !on;
+    if (!on) return;
+    const group = (title, items) => {
+      const ul = el("ul", "group");
+      ul.append(...items);
+      return [el("h3", null, title), ul];
+    };
+    const relays = oblivious.relays.map((r, i) => {
+      const li = el("li", "row");
+      li.appendChild(flag(r.cc));
+      const l = el("div", "label");
+      l.appendChild(el("b", null, r.name));
+      l.appendChild(el("span", null, t(i === 0 ? "obl.relay.sees" : "obl.relay.spare")));
+      li.appendChild(l);
+      return li;
+    });
+    const targets = oblivious.targets.map((x) => {
+      const live = status.connected && status.stats.active === "oblivious:" + x.id;
+      const li = el("li", "row" + (live ? " live used" : ""));
+      li.appendChild(flag(x.cc));
+      const l = el("div", "label");
+      l.appendChild(el("b", null, x.name));
+      l.appendChild(el("span", null, t("obl.target.sees")));
+      li.appendChild(l);
+      return li;
+    });
+    path.replaceChildren(...group(t("obl.relay"), relays), ...group(t("resolvers"), targets));
+  }
+
+  function renderObliviousDetail(box) {
+    const who = el("div", "who");
+    const name = el("div");
+    name.appendChild(el("b", null, "Oblivious DoH"));
+    name.appendChild(el("span", null, t("obl.title")));
+    who.appendChild(name);
+    box.appendChild(who);
+    const use = el("ul", "group");
+    const row = el("li", "row");
+    const l = el("div", "label");
+    l.appendChild(el("b", null, t("useThis")));
+    row.appendChild(l);
+    row.appendChild(smallSwitch(!!settings.oblivious, t("obl.title"), toggleOblivious));
+    use.appendChild(row);
+    box.appendChild(use);
+    for (const n of [1, 2, 3, 4]) box.appendChild(el("p", "note", t("obl.how." + n)));
+  }
+
   function renderList() {
+    renderOblivious();
     const used = catalog.filter((p) => posOf(p) >= 0).sort((a, b) => posOf(a) - posOf(b));
     const rest = catalog.filter((p) => posOf(p) < 0);
     $("used").replaceChildren(...used.map(listRow));
     $("rest").replaceChildren(...rest.map(listRow));
-    $("used").hidden = $("used-title").hidden = used.length === 0;
-    $("rest").hidden = $("rest-title").hidden = rest.length === 0;
+    const off = !!settings.oblivious; // the route is shown in place of the list
+    $("used").hidden = $("used-title").hidden = off || used.length === 0;
+    $("rest").hidden = $("rest-title").hidden = off || rest.length === 0;
     $("used-title").textContent = t("inUse");
     $("rest-title").textContent = used.length ? t("available") : t("chooseOne");
 
     for (const seg of document.querySelectorAll(".seg[data-setting]")) {
       for (const b of seg.children) b.setAttribute("aria-pressed", settings[seg.dataset.setting] === b.dataset.value);
+      // Through a relay there is one protocol and one operator: nothing to choose.
+      seg.setAttribute("aria-disabled", off);
+      for (const b of seg.children) b.disabled = off;
     }
   }
 
@@ -215,12 +302,18 @@
   }
 
   function renderDetail() {
+    const box = $("detail");
+    const top = box.scrollTop;
+    if (openId === OBLIVIOUS) {
+      box.textContent = "";
+      renderObliviousDetail(box);
+      box.scrollTop = top;
+      return;
+    }
     const p = catalog.find((x) => x.id === openId);
     if (!p) return;
     const v = variantOf(p);
     const pos = posOf(p);
-    const box = $("detail");
-    const top = box.scrollTop;
     box.textContent = "";
 
     const who = el("div", "who");
@@ -322,10 +415,11 @@
     if (status.connected && !busy) {
       const live = ups.find((u) => u.key === status.stats.active) || ups.find((u) => u.healthy);
       if (live) {
-        const p = catalog.find((x) => live.key.startsWith(x.id + ":"));
+        const p = catalog.find((x) => live.key.startsWith(x.id + ":")) || oblivious.targets.find((x) => live.key === "oblivious:" + x.id);
         if (p) via.appendChild(flag(p.cc, "small"));
         const bits = [p ? p.name : live.label];
-        if (live.proto) bits.push(PROTO_NAMES[live.proto] || live.proto);
+        if (live.proto === "ODoH") bits.push(t("obl.via"));
+        else if (live.proto) bits.push(PROTO_NAMES[live.proto] || live.proto);
         if (live.ms) bits.push(Math.round(live.ms) + " ms");
         via.append(bits.join(" · "));
       }
@@ -458,6 +552,7 @@
 
   (async function init() {
     [catalog, settings, status] = await Promise.all([api.GetCatalog(), api.GetSettings(), api.GetStatus()]);
+    try { oblivious = await api.GetOblivious(); } catch (_) {}
     document.documentElement.dataset.os = status.os === "darwin" ? "mac" : status.os;
     for (const p of catalog) {
       const picked = p.variants.find((v) => settings.selection.includes(p.id + ":" + v.id));
