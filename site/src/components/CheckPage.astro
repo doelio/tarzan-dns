@@ -1,0 +1,32 @@
+---
+// The DNS check on a page of its own: the question, the answer, and the
+// pages about each switch-off underneath.
+import Page from "./Page.astro";
+import Check from "./Check.astro";
+import GuideCards from "./GuideCards.astro";
+import { strings, type Lang } from "../i18n";
+
+const lang = Astro.props.lang as Lang;
+const t = strings(lang);
+---
+
+<Page lang={lang} path="check/" title={t("check.title") + " · tarzanDNS"} description={t("check.desc")}>
+  <section class="wrap top">
+    <h1>{t("check.title")}</h1>
+    <p class="sub">{t("check.sub")}</p>
+    <Check lang={lang} auto />
+  </section>
+  <section class="wrap">
+    <h2>{t("reaper.title")}</h2>
+    <GuideCards lang={lang} />
+  </section>
+</Page>
+
+<style>
+  .top { margin-top: 64px; }
+  h1 { font-size: clamp(34px, 5.4vw, 60px); line-height: 1.04; margin: 0; max-width: 12em; }
+  .sub { margin: 20px 0 30px; max-width: 58ch; font-size: clamp(17px, 1.8vw, 19px); }
+  .top :global(.check) { max-width: 860px; }
+  main > section + section { margin-top: 72px; }
+  h2 { font-size: clamp(22px, 3vw, 28px); margin-bottom: 20px; }
+</style>

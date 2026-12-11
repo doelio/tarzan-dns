@@ -15,9 +15,61 @@
 4. **Disconnect**, or quitting the app, puts your previous DNS settings back.
    If the app is killed, it restores them the next time it starts.
 
-Two ways to use the set: **In order** (the first answers, the rest are spares)
-or **Fastest** (whichever is answering quickest). Answers are cached in memory only and never
+Three ways to use the set: **In order** (the first answers, the rest are
+spares), **Fastest** (whichever is answering quickest) or **Spread** (each
+website goes to one resolver of the set, so none sees every lookup). Answers are cached in memory only and never
 written to disk.
+
+### What leaves the computer
+
+`upstream.Client.Exchange` does not forward a query as it arrived. `prepare`
+builds a new one from the question and the flags that change the answer (RD,
+CD, AD, DO), adds a client-subnet option of /0 so the resolver passes no part
+of the address on, and pads it to a multiple of 128 bytes. `tidy` takes the
+resolver's padding and subnet echo back out of the answer. HTTP requests carry
+an empty User-Agent.
+
+Mode `spread` ranks the resolvers per registered domain (rendezvous hashing
+over a 16-byte key kept in `spread.key` beside the settings). A site's lookups
+go to its first-ranked resolver; if that one is cooling down, to its second,
+and no other site moves.
+
+### Oblivious DoH
+
+`internal/upstream/odoh.go` implements the client side of RFC 9230 on Go's
+`crypto/hpke` (X25519, HKDF-SHA256, AES-128-GCM, the one suite resolvers
+publish). Relays and targets are in `internal/catalog/oblivious.json`, taken
+from the DNSCrypt project's public lists; no relay is run by the operator of a
+target. A client stays on one relay until it fails, so one relay learns the
+address, not all of them. The target's key is fetched from
+`/.well-known/odohconfigs` directly (the target sees the address then, and no
+question), kept six hours, and fetched again when a sealed query is rejected.
+`go test ./internal/upstream -run ODoHLive` runs a query through every
+relay and target pair.
+
+### tarzand
+
+`cmd/tarzand` drives `internal/engine`, the same code the app's window drives,
+and links no GUI library (`CGO_ENABLED=0` builds it for any platform). As a
+service on Linux:
+
+    [Unit]
+    Description=tarzanDNS
+    After=network-online.target
+    Wants=network-online.target
+
+    [Service]
+    Environment=XDG_CONFIG_HOME=/etc
+    ExecStart=/usr/local/bin/tarzand up -quiet
+    Restart=on-failure
+
+    [Install]
+    WantedBy=multi-user.target
+
+Settings are then read from `/etc/tarzanDNS/settings.json` (the defaults if
+there is none). systemd stops it with SIGTERM, on which it puts the previous
+DNS settings back. Add `-listen 127.0.0.1:53` on a system without
+systemd-resolved.
 
 ## Resolvers
 
@@ -64,6 +116,25 @@ the API rather than in this repository:
 - a redirect rule sending `www.tarzandns.eu` to the bare domain,
 - "Always Use HTTPS",
 - a rate limit on `/download/` (15 requests per 10 seconds per address).
+
+### The DNS check
+
+`/check/` and the pages about each switch-off show which DNS service the
+visitor's device uses. The browser looks up a random name under
+`ask.tarzandns.eu`; `cmd/whoasks` is the authoritative server for that zone,
+so the lookup reaches it from the visitor's resolver, and the page then asks
+it over HTTPS which addresses came for the name. It is the one part of the
+site that is not a static file, and it does not run on Cloudflare. It needs:
+
+- `whoasks` running somewhere with port 53 open (UDP and TCP), and its
+  `-http` side behind a reverse proxy that adds HTTPS,
+- an A record `whoasks.tarzandns.eu` pointing at that machine, and an NS
+  record delegating `ask.tarzandns.eu` to `whoasks.tarzandns.eu`.
+
+Both names are in `site/src/config.ts`. Under `npm run dev` there is no such
+server, so the check plays a result back instead: add `?as=cloudflare` (or
+`opendns`, `quad9`, `google`, `other`, `none`, `error`) to the address, or use
+the links the box shows in development.
 
 ## Releasing
 

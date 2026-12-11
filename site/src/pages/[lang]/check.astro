@@ -1,0 +1,10 @@
+---
+import CheckPage from "../../components/CheckPage.astro";
+import { langs } from "../../i18n";
+
+export function getStaticPaths() {
+  return langs.filter((l) => l !== "en").map((lang) => ({ params: { lang } }));
+}
+---
+
+<CheckPage lang={Astro.params.lang} />

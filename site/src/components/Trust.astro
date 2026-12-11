@@ -1,0 +1,40 @@
+---
+// Four short answers on privacy and on running your own resolver, folded shut:
+// the questions people sent in, each answered in a few sentences.
+import { href, type Lang } from "../i18n";
+import { repo } from "../config";
+
+const { t, lang } = Astro.props as { t: (k: string) => string; lang: Lang };
+const items = [1, 2, 3, 4].map((n) => ({ q: t(`trust.${n}.q`), a: t(`trust.${n}.a`) }));
+const links: Record<number, { href: string; text: string }> = {
+  2: { href: repo + "#without-a-window", text: t("trust.cli") },
+  3: { href: href(lang) + "privacy/", text: t("trust.more") },
+};
+---
+
+<section class="wrap trust" id="privacy">
+  <h2>{t("trust.title")}</h2>
+  <div class="folds">
+    {items.map((f, i) => (
+      <details>
+        <summary>{f.q}</summary>
+        <p>
+          {f.a}
+          {links[i] && <>{" "}<a href={links[i].href} rel={links[i].href.startsWith("http") ? "noopener" : undefined}>{links[i].text}</a></>}
+        </p>
+      </details>
+    ))}
+  </div>
+</section>
+
+<style>
+  .folds { max-width: 760px; border-top: 1px solid var(--hair); }
+  details { border-bottom: 1px solid var(--hair); }
+  summary { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 15px 2px; cursor: pointer; font-weight: 650; font-size: 17.5px; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: ""; flex: none; width: 9px; height: 9px; border-right: 1.8px solid var(--faint); border-bottom: 1.8px solid var(--faint); transform: translateY(-3px) rotate(45deg); transition: transform .2s; }
+  details[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
+  summary:hover::after { border-color: var(--ink); }
+  p { margin: 0 0 20px; color: var(--dim); max-width: 68ch; }
+  a { color: var(--ink); }
+</style>

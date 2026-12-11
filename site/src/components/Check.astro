@@ -1,0 +1,216 @@
+---
+// The DNS check: one button that shows which DNS service this device uses.
+// The browser looks up a random name under a zone only our server answers
+// for (cmd/whoasks); the question arrives there from the visitor's resolver,
+// and the page then asks the server which addresses came for its name.
+//
+// While developing there is no such server to reach, so ?as=cloudflare (or
+// opendns, quad9, google, other, none, error, or several with commas) plays a
+// result back instead.
+import { check } from "../config";
+import { guides, verdicts } from "../guides";
+import { strings, href, type Lang } from "../i18n";
+
+const lang = Astro.props.lang as Lang;
+const { auto = false } = Astro.props;
+const t = strings(lang);
+const keys = [
+  "uses", "name.cloudflare", "name.opendns", "name.quad9", "name.google", "name.unknown",
+  "says.cloudflare", "says.opendns", "says.quad9", "says.google", "says.other",
+  "here.be", "here.fr", "elsewhere", "none.title", "none.text", "error.title", "error.text", "seen.row",
+];
+const text = Object.fromEntries(keys.map((k) => [k, t("check." + k)]));
+const links = Object.fromEntries(
+  Object.entries(verdicts).map(([op, v]) => [op, v.guide ? href(lang) + guides.find((g) => g.id === v.guide)!.slug + "#fix" : ""]),
+);
+const zones = Object.fromEntries(Object.entries(verdicts).map(([op, v]) => [op, v.zones]));
+const previews = ["cloudflare", "opendns", "quad9", "google", "other", "cloudflare,other", "none", "error"];
+---
+
+<div
+  class="check panel"
+  id="check"
+  data-zone={check.zone}
+  data-api={check.api}
+  data-auto={auto ? "" : undefined}
+  data-text={JSON.stringify(text)}
+  data-links={JSON.stringify(links)}
+  data-zones={JSON.stringify(zones)}
+>
+  <div class="ask">
+    <button type="button" class="go">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5" /><path d="m13.200 13.200 3.800 3.800" /></svg>
+      <span class="idle">{t("check.button")}</span>
+      <span class="busy">{t("check.running")}</span>
+    </button>
+  </div>
+
+  <div class="result" aria-live="polite" hidden>
+    <h3><i aria-hidden="true"></i><span></span></h3>
+    <p class="says"></p>
+    <p class="where"></p>
+    <div class="acts">
+      <a class="file fix" href="#fix">{t("check.fix")}</a>
+      <a class="alt app" href={href(lang) + "#download"}>{t("check.app")}</a>
+      <button type="button" class="alt again">{t("check.again")}</button>
+    </div>
+    <details class="seen">
+      <summary>{t("check.seen")}</summary>
+      <ul></ul>
+    </details>
+  </div>
+
+  <details class="works">
+    <summary>{t("check.how.title")}</summary>
+    <ul>{[1, 2, 3].map((n) => <li>{t("check.how." + n)}</li>)}</ul>
+  </details>
+
+  {import.meta.env.DEV && (
+    <p class="preview">
+      {t("check.demo")} {previews.map((p) => <a href={`?as=${p}#check`}>{p}</a>)}
+    </p>
+  )}
+</div>
+
+<script is:inline>
+  (function () {
+    var box = document.getElementById("check");
+    if (!box) return;
+    var T = JSON.parse(box.dataset.text), links = JSON.parse(box.dataset.links), zones = JSON.parse(box.dataset.zones);
+    var zone = box.dataset.zone, api = box.dataset.api;
+    var result = box.querySelector(".result"), go = box.querySelector(".go");
+    var here = "";
+    try { here = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) {}
+    var play = new URLSearchParams(location.search).get("as");
+    var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+    var fakes = {
+      cloudflare: { ip: "172.68.185.69", asn: 13335, net: "Cloudflare, Inc.", op: "cloudflare" },
+      opendns: { ip: "208.69.34.140", asn: 36692, net: "Cisco OpenDNS, LLC", op: "opendns" },
+      quad9: { ip: "199.249.255.12", asn: 19281, net: "Quad9", op: "quad9" },
+      google: { ip: "172.253.82.222", asn: 15169, net: "Google LLC", op: "google" },
+      other: { ip: "195.238.2.21", asn: 5432, net: "Proximus NV" },
+    };
+
+    // Which resolver addresses came asking for a name made up on the spot.
+    async function ask() {
+      if (play) {
+        await sleep(1400);
+        if (play === "error") throw new Error("played");
+        return play.split(",").map(function (k) { return fakes[k]; }).filter(Boolean);
+      }
+      var bytes = crypto.getRandomValues(new Uint8Array(10));
+      var token = Array.from(bytes, function (b) { return (b % 36).toString(36); }).join("") + Date.now().toString(36).slice(-4);
+      // The fetches fail, by design: the name does not exist. Looking it up is the point.
+      for (var i = 0; i < 4; i++) fetch("https://" + token + "-" + i + "." + zone + "/", { mode: "no-cors", cache: "no-store" }).catch(function () {});
+      var seen = [];
+      for (var n = 0; n < 7; n++) {
+        await sleep(n ? 700 : 900);
+        var r = await fetch(api + "/seen/" + token, { cache: "no-store" });
+        if (!r.ok) throw new Error(r.status);
+        seen = (await r.json()).seen || [];
+        // Enough once every address has a network name, and a second server has had time to ask.
+        if (n >= 2 && seen.length && seen.every(function (s) { return s.asn; })) break;
+      }
+      return seen;
+    }
+
+    function show(level, title, says, where, fix, seen) {
+      result.dataset.level = level;
+      result.querySelector("h3 span").textContent = title;
+      result.querySelector(".says").textContent = says;
+      result.querySelector(".where").textContent = where;
+      result.querySelector(".where").hidden = !where;
+      var a = result.querySelector(".fix");
+      a.hidden = !fix;
+      if (fix) a.href = fix;
+      result.querySelector(".app").hidden = level === "ok";
+      var list = result.querySelector(".seen ul");
+      list.textContent = "";
+      (seen || []).forEach(function (s) {
+        var li = document.createElement("li");
+        li.textContent = T["seen.row"].replace("{ip}", s.ip).replace("{net}", s.net || (s.asn ? "AS" + s.asn : "?"));
+        list.appendChild(li);
+      });
+      result.querySelector(".seen").hidden = !(seen && seen.length);
+      result.hidden = false;
+    }
+
+    function verdict(seen) {
+      if (!seen.length) return show("none", T["none.title"], T["none.text"], "", "", seen);
+      var ops = [], names = [];
+      seen.forEach(function (s) {
+        var name = s.op ? T["name." + s.op] : s.net || T["name.unknown"];
+        if (names.indexOf(name) < 0) names.push(name);
+        if (s.op && ops.indexOf(s.op) < 0) ops.push(s.op);
+      });
+      // The switched-off services first, and among them the one that is this visitor's country's.
+      var gone = ops.filter(function (op) { return zones[op].length; });
+      var mine = gone.filter(function (op) { return zones[op].indexOf(here) >= 0; });
+      var says = (gone.length ? gone : ops).map(function (op) { return T["says." + op]; }).join(" ") || T["says.other"];
+      var level = mine.length ? "bad" : gone.length ? "warn" : "ok";
+      var where = mine.length ? T[here === "Europe/Paris" ? "here.fr" : "here.be"] : gone.length ? T.elsewhere : "";
+      show(level, T.uses.replace("{name}", names.join(" + ")), says, where, links[mine[0] || gone[0]] || "", seen);
+    }
+
+    async function run() {
+      box.classList.add("running");
+      result.hidden = true;
+      go.disabled = true;
+      try { verdict(await ask()); }
+      catch (e) { show("none", T["error.title"], T["error.text"], "", "", []); }
+      box.classList.remove("running");
+      box.classList.add("done");
+      go.disabled = false;
+    }
+    go.addEventListener("click", run);
+    // A link to the check from elsewhere on the page starts it too.
+    document.querySelectorAll('a[href="#check"]').forEach(function (a) {
+      a.addEventListener("click", function () { if (!box.classList.contains("running")) run(); });
+    });
+    box.querySelector(".again").addEventListener("click", run);
+    if (play || box.hasAttribute("data-auto")) run();
+  })();
+</script>
+
+<style is:global>
+  .check { padding: 22px; scroll-margin-top: 90px; }
+  .check .go {
+    display: inline-flex; align-items: center; gap: 10px; padding: 13px 22px 13px 18px; border: 0; border-radius: 99px;
+    background: var(--ink); color: var(--bg); font: 650 16.5px/1.2 "Allo", system-ui, sans-serif; font-variation-settings: "ROND" 100; cursor: pointer;
+    transition: transform .15s, opacity .15s;
+  }
+  .check .go:active { transform: scale(.98); }
+  .check .go svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; }
+  .check .busy, .check.running .idle { display: none; }
+  .check.running .busy { display: inline; }
+  .check.running .go { opacity: .75; cursor: progress; }
+  .check.running .go svg { animation: seek 1.1s ease-in-out infinite; }
+  @keyframes seek { 50% { transform: translate(3px, -2px) rotate(18deg); } }
+  /* once there is a result, it has its own "again" */
+  .check.done:not(.running) .ask { display: none; }
+
+  .check .result h3 { display: flex; align-items: baseline; gap: 12px; margin: 0 0 8px; font-size: clamp(21px, 2.6vw, 26px); line-height: 1.15; font-weight: 700; letter-spacing: -.015em; font-variation-settings: "ROND" 100, "opsz" 28; }
+  .check .result h3 i { flex: none; width: 11px; height: 11px; border-radius: 50%; background: var(--faint); transform: translateY(-1px); }
+  .check [data-level="bad"] h3 i { background: var(--red); box-shadow: 0 0 0 5px rgba(212, 61, 42, .16); }
+  .check [data-level="warn"] h3 i { background: #e2a11a; box-shadow: 0 0 0 5px rgba(226, 161, 26, .18); }
+  .check [data-level="ok"] h3 i { background: var(--leaf); box-shadow: 0 0 0 5px rgba(88, 207, 127, .2); }
+  .check .says, .check .where { margin: 0; max-width: 62ch; color: var(--dim); }
+  .check .where { margin-top: 4px; color: var(--ink); font-weight: 600; }
+  .check .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin-top: 18px; }
+  .check .acts .file { padding: 11px 18px; }
+  .check .alt { border: 0; padding: 0; background: none; color: var(--dim); font: inherit; font-size: 15px; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; cursor: pointer; }
+  .check .alt:hover { color: var(--ink); }
+  .check [hidden] { display: none; }
+
+  .check details { margin-top: 16px; font-size: 14.5px; color: var(--dim); }
+  .check summary { width: fit-content; cursor: pointer; color: var(--faint); list-style: none; }
+  .check summary::-webkit-details-marker { display: none; }
+  .check summary::before { content: "+"; display: inline-block; width: 1em; font-weight: 600; }
+  .check details[open] summary::before { content: "−"; }
+  .check summary:hover { color: var(--ink); }
+  .check details ul { margin: 8px 0 0; padding-left: 2.1em; max-width: 70ch; }
+  .check details li + li { margin-top: 5px; }
+  .check .seen li { font-variation-settings: "ROND" 0; font-variant-numeric: tabular-nums; }
+  .check .preview { margin: 14px 0 0; padding-top: 12px; border-top: 1px dashed var(--hair); font-size: 13px; color: var(--faint); display: flex; flex-wrap: wrap; gap: 4px 12px; }
+  @media (prefers-reduced-motion: reduce) { .check.running .go svg { animation: none; } }
+</style>

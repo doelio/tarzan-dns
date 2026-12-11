@@ -1,12 +1,15 @@
 ---
-// A "what to do" page for one switch-off: what happened, how to tell whether
-// it is you, how to fix it by hand, and the app as the other way. The dates
-// and facts are the home page timeline's; the addresses to type in come from
-// the app's own catalog.
+// A "what to do" page for one switch-off, in the order a reader needs it:
+// is it me (one button), fix it (pick your device), and only then how it
+// came to this. Dates, sources and the story's rows are data (guides.ts,
+// resolvers.ts); the addresses to type in come from the app's own catalog.
+import { Image } from "astro:assets";
 import providers from "../../../internal/catalog/providers.json";
 import Page from "./Page.astro";
 import Paint from "./Paint.astro";
 import GuideScene from "./GuideScene.astro";
+import Check from "./Check.astro";
+import GuideCards from "./GuideCards.astro";
 import { flags } from "../flags";
 import { meta, events } from "../resolvers";
 import { guides, picks } from "../guides";
@@ -18,7 +21,8 @@ const t = strings(lang);
 const g = (key: string) => t(`guide.${guide.id}.${key}`);
 const home = href(lang);
 
-const happened = guide.events.map((id) => ({ id, source: events.find((e) => e.id === id)!.source }));
+const sources = guide.events.map((id) => events.find((e) => e.id === id)!.source);
+const host = (url: string) => new URL(url).hostname.replace(/^www\./, "");
 
 // The unfiltered variant of each suggested resolver. The build stops if the
 // catalog no longer has one, or the resolver has started applying blocking orders.
@@ -29,46 +33,57 @@ const resolvers = picks.map((id) => {
   return { ...p, m: meta[id], dotHost: v.dotHost, v4: v.bootstrap.filter((a) => !a.includes(":")), v6: v.bootstrap.filter((a) => a.includes(":")) };
 });
 if (resolvers.some((r) => !r.v4.length || !r.v6.length)) throw new Error("guide: every suggested resolver needs IPv4 and IPv6 addresses");
-const [first, second] = resolvers;
-const example = { a: first.v4[0], b: second.v4[0], c: first.v6[0], d: second.v6[0] };
-const hosts = { a: first.dotHost, b: second.dotHost };
+const pair = resolvers.slice(0, 2);
+const hosts = { a: pair[0].dotHost, b: pair[1].dotHost };
 
 // "text {a} more text" as pieces, so the {a} parts can be set as code.
 const pieces = (s: string, vars: Record<string, string>) =>
   s.split(/\{(\w)\}/).map((part, i) => (i % 2 ? { code: vars[part] } : { text: part }));
-const systems = [
-  { title: "Windows 11", key: "win" },
-  { title: "macOS", key: "mac" },
-  { title: t("guide.router.title"), key: "router" },
-];
 const fill = (s: string, vars: Record<string, string>) => s.replace(/\{(\w)\}/g, (_, k) => vars[k]);
-const faq = [1, 2, 3, 4, 5].map((n) => ({
-  q: t(`guide.faq.${n}.q`),
-  a: t(`guide.faq.${n}.a`),
-  link: n === 2 ? { href: home + "#timeline", text: t("guide.faq.2.link") } : null,
-}));
+const devices = [
+  { key: "win", title: "Windows" },
+  { key: "mac", title: "macOS" },
+  { key: "ios", title: "iPhone" },
+  { key: "android", title: "Android" },
+  { key: "router", title: t("guide.router.title") },
+];
+const facts = Array.from({ length: guide.facts }, (_, i) => ({ title: g(`fact.${i + 1}.t`), text: g(`fact.${i + 1}`) }));
+const faq = [
+  { q: t("guide.faq.0.q"), a: t("guide.faq.0.a") },
+  ...(guide.why ? [{ q: g("why.q"), a: g("why.a") }] : []),
+  ...[1, 2, 3, 4, 5].map((n) => ({
+    q: t(`guide.faq.${n}.q`),
+    a: t(`guide.faq.${n}.a`),
+    link: n === 2 ? { href: home + "#timeline", text: t("guide.faq.2.link") } : undefined,
+  })),
+] as { q: string; a: string; link?: { href: string; text: string } }[];
 const ld = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
   inLanguage: lang,
-  mainEntity: faq.map((f) => ({
-    "@type": "Question",
-    name: f.q,
-    acceptedAnswer: { "@type": "Answer", text: fill(f.a, hosts) },
-  })),
+  mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
 };
+const flag = (id: string, cc: string) =>
+  `<clipPath id="${id}"><circle cx="12" cy="12" r="12"/></clipPath><g clip-path="url(#${id})">${flags[cc]}</g><circle cx="12" cy="12" r="11.5" fill="none" stroke="#0c1a12" stroke-opacity=".14"/>`;
+const copyIcon = '<rect x="7" y="7" width="9" height="10" rx="2" /><path d="M13 7V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h1" />';
 ---
 
-<Page lang={lang} path={guide.slug} title={g("h1") + " · tarzanDNS"} description={g("desc")}>
+<Page lang={lang} path={guide.slug} title={g("title") + " · tarzanDNS"} description={g("desc")}>
   <script type="application/ld+json" slot="head" is:inline set:html={JSON.stringify(ld).replace(/</g, "\\u003c")} />
 
   <section class="wrap top">
     <div class="say">
+      <p class="when">
+        <svg class="flag" viewBox="0 0 24 24" aria-hidden="true" set:html={flag("f-top", guide.cc)} />
+        <time datetime={guide.date}>{t(`ev.${guide.events[0]}.date`)}</time>
+        <em data-count={guide.date}></em>
+      </p>
       <h1>{g("h1")}</h1>
-      {happened.map((e) => (
-        <p class="what">{g("intro." + e.id)}{" "}<a class="cite" href={e.source} rel="noopener">{t("source")}</a></p>
-      ))}
-      <p class="who">{g("who")}</p>
+      <p class="deck">{g("deck")}</p>
+      <div class="ctas">
+        <a class="file" href="#check">{t("guide.cta.check")}</a>
+        <a class="ghost" href="#fix">{t("guide.cta.fix")}</a>
+      </div>
     </div>
     <div class="art">
       <Paint />
@@ -76,147 +91,294 @@ const ld = {
     </div>
   </section>
 
-  <section class="wrap">
-    <h2>{t("guide.tell.title")}</h2>
-    <ul class="signs">
-      {[1, 2, 3, 4].map((n) => <li>{t("guide.tell." + n)}</li>)}
-    </ul>
-    <p class="body">{t("guide.tell.where")} {g("look")}</p>
-    <dl class="dead">
-      {guide.dead.map((d) => (
-        <div>
-          <dt>{d.name}</dt>
-          <dd>{d.addresses.map((a) => <code>{a}</code>)}</dd>
-        </div>
-      ))}
-    </dl>
-    <div class="trio">
-      {systems.map((s) => (
-        <div class="panel box">
-          <h3>{s.title}</h3>
-          <ol>{[1, 2, 3].map((n) => <li>{t(`guide.${s.key}.${n}`)}</li>)}</ol>
-        </div>
-      ))}
-    </div>
-    <p class="body">{t("guide.tell.auto")}</p>
+  <section class="wrap tight">
+    <h2>{t("guide.check.title")}</h2>
+    <p class="body">{t("guide.check.text")}</p>
+    <Check lang={lang} />
   </section>
 
-  <section class="wrap">
+  <section class="wrap" id="fix">
     <h2>{t("guide.fix.title")}</h2>
-    <p class="body lead">{t("guide.fix.intro")}</p>
-    <div class="trio">
-      {resolvers.map((r) => (
-        <div class="panel box">
-          <h3>
-            <svg class="flag" viewBox="0 0 24 24" aria-hidden="true"><clipPath id={"g-" + r.id}><circle cx="12" cy="12" r="12" /></clipPath><g clip-path={`url(#g-${r.id})`} set:html={flags[r.cc]} /><circle cx="12" cy="12" r="11.5" fill="none" stroke="#0c1a12" stroke-opacity=".14" /></svg>
-            <a href={r.m.source} rel="noopener">{r.name}</a>
-          </h3>
-          <p class="by">{r.m.operator} · {t("type." + r.m.type)}</p>
-          {[["IPv4", r.v4], ["IPv6", r.v6]].map(([label, list]) => (
-            <>
-              <p class="kind">{label}</p>
-              {(list as string[]).map((a) => (
+    <p class="body lead">{t("guide.fix.lead")}</p>
+    <div class="swap">
+      <div class="panel box out">
+        <h3>{t("guide.fix.old")}</h3>
+        {guide.dead.map((d) => (
+          <div class="gone">
+            {guide.dead.length > 1 && <b>{d.name}</b>}
+            <p>{d.addresses.map((a) => <code>{a}</code>)}</p>
+          </div>
+        ))}
+      </div>
+      <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m0 0-6-6m6 6-6 6" /></svg>
+      <div class="panel box in">
+        <h3>{t("guide.fix.new")}</h3>
+        {pair.map((r) => (
+          <div class="row">
+            <span class="who">
+              <svg class="flag" viewBox="0 0 24 24" aria-hidden="true" set:html={flag("p-" + r.id, r.cc)} />
+              {r.name}
+            </span>
+            <div class="cmd">
+              <code>{r.v4[0]}</code>
+              <button type="button" class="copy" data-copy={r.v4[0]} data-done={t("copied")} aria-label={t("copy") + " " + r.v4[0]} title={t("copy")}>
+                <svg viewBox="0 0 20 20" aria-hidden="true" set:html={copyIcon} />
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div class="panel where">
+      <h3>{t("guide.fix.where")}</h3>
+      <div class="os devs" role="radiogroup" aria-label={t("guide.fix.where")}>
+        {devices.map((d, i) => (
+          <label><input type="radio" name="dev" value={d.key} checked={i === 0} />{d.title}</label>
+        ))}
+      </div>
+      {devices.map((d) => (
+        <ol class="steps" data-dev={d.key}>
+          {[1, 2, 3].map((n) => (
+            <li>{pieces(t(`guide.${d.key}.${n}`), hosts).map((p) => (p.code ? <code>{p.code}</code> : p.text))}</li>
+          ))}
+        </ol>
+      ))}
+      <p class="after">{t("guide.fix.after")}</p>
+    </div>
+
+    <div class="folds">
+      <details>
+        <summary>{t("guide.fix.more.title")}</summary>
+        <div class="trio">
+          {resolvers.map((r) => (
+            <div class="mini">
+              <h4>
+                <svg class="flag" viewBox="0 0 24 24" aria-hidden="true" set:html={flag("g-" + r.id, r.cc)} />
+                <a href={r.m.source} rel="noopener">{r.name}</a>
+              </h4>
+              <p class="by">{r.m.operator} · {t("type." + r.m.type)}</p>
+              {[...r.v4, ...r.v6].map((a) => (
                 <div class="cmd">
                   <code>{a}</code>
                   <button type="button" class="copy" data-copy={a} data-done={t("copied")} aria-label={t("copy") + " " + a} title={t("copy")}>
-                    <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="7" width="9" height="10" rx="2" /><path d="M13 7V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h1" /></svg>
+                    <svg viewBox="0 0 20 20" aria-hidden="true" set:html={copyIcon} />
                   </button>
                 </div>
               ))}
-            </>
+            </div>
           ))}
         </div>
-      ))}
+        <p>{t("guide.fix.more")}{" "}<a href={home + "#resolvers"}>{t("guide.fix.more.link")}</a></p>
+      </details>
+      <details>
+        <summary>{t("guide.fix.know.title")}</summary>
+        <p>{t("guide.fix.plain")}</p>
+        <p>{t("guide.fix.auto")}</p>
+      </details>
     </div>
-    <p class="body">{pieces(t("guide.fix.example"), example).map((p) => (p.code ? <code>{p.code}</code> : p.text))}</p>
-    <p class="body">{t("guide.fix.save")}</p>
-    <p class="unsigned">{t("guide.fix.plain")}</p>
-    <p class="body">{t("guide.fix.auto")}</p>
-    <p class="body">{t("guide.fix.more")}{" "}<a href={home + "#resolvers"}>{t("guide.fix.more.link")}</a></p>
+
+    <div class="pitch">
+      <div>
+        <h3>{t("guide.app.title")}</h3>
+        <p>{t("guide.app.text")}</p>
+      </div>
+      <a class="file" href={home + "#download"}>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v10m0 0 4-4m-4 4-4-4M4 16.500h12" /></svg>
+        <span>{t("guide.app.button")}</span>
+      </a>
+    </div>
   </section>
 
   <section class="wrap">
-    <h2>{t("guide.app.title")}</h2>
-    <p class="body lead">{t("guide.app.text")}</p>
-    <a class="file get" href={home + "#download"}>
-      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v10m0 0 4-4m-4 4-4-4M4 16.500h12" /></svg>
-      <span>{t("guide.app.button")}</span>
-      <small>macOS · Windows · Linux</small>
-    </a>
+    <h2>{t("guide.story.title")}</h2>
+    <div class="story">
+      <ol class="line">
+        {guide.timeline.map((key, i) => (
+          <li class={i === guide.timeline.length - 1 ? "last" : undefined}>
+            <time>{t(`tl.${key}.date`)}</time>
+            <p>{t(`tl.${key}.text`)}</p>
+          </li>
+        ))}
+      </ol>
+      <figure>
+        <a class="shot" href={guide.shot.href} rel="noopener">
+          <Image src={guide.shot.image} alt={g("shot")} widths={[480, 720, 960]} sizes="(max-width: 900px) 100vw, 440px" />
+        </a>
+        <blockquote>
+          <p>{g("quote")}</p>
+          <footer>{g("by")} · <a href={guide.shot.href} rel="noopener">{t("guide.story.read")}</a></footer>
+        </blockquote>
+      </figure>
+    </div>
+
+    <h3 class="sub">{t("guide.facts.title")}</h3>
+    <div class="facts">
+      {facts.map((f) => (
+        <div class="panel fact">
+          <h4>{f.title}</h4>
+          <p>{f.text}</p>
+        </div>
+      ))}
+    </div>
+    <p class="fine left srcs">
+      {t("source")}: <a href={guide.shot.href} rel="noopener">{host(guide.shot.href)}</a>
+      {sources.filter((s) => s !== guide.shot.href).map((s) => <a href={s} rel="noopener">{host(s)}</a>)}
+    </p>
   </section>
 
   <section class="wrap">
     <h2>{t("guide.faq.title")}</h2>
     <div class="faq">
       {faq.map((f) => (
-        <div>
-          <h3>{f.q}</h3>
+        <details>
+          <summary>{f.q}</summary>
           <p>
-            {pieces(f.a, hosts).map((p) => (p.code ? <code>{p.code}</code> : p.text))}
+            {f.a}
             {f.link && <>{" "}<a href={f.link.href}>{f.link.text}</a></>}
           </p>
-        </div>
+        </details>
       ))}
     </div>
+  </section>
+
+  <section class="wrap">
+    <h2>{t("guide.other.title")}</h2>
+    <GuideCards lang={lang} skip={guide.id} />
     <p class="fine left">{t("table.note")}</p>
   </section>
 </Page>
 
+<script is:inline>
+  // Open the fix on the tab for the device in hand.
+  (function () {
+    var ua = navigator.userAgent, os = document.documentElement.dataset.os;
+    var dev = /iphone|ipad/i.test(ua) ? "ios" : /android/i.test(ua) ? "android" : os === "mac" ? "mac" : "win";
+    var pick = document.querySelector('.devs input[value="' + dev + '"]');
+    if (pick) pick.checked = true;
+  })();
+</script>
+
 <style>
-  /* the opening: the answer on the left, the doors on the right */
-  .top { margin-top: 64px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 400px); gap: 56px; align-items: center; }
-  h1 { font-size: clamp(32px, 4.6vw, 54px); line-height: 1.06; letter-spacing: -.03em; margin: 0 0 26px; max-width: none; }
-  .what, .who { font-size: clamp(17px, 1.7vw, 19px); margin: 0; }
-  .what + .what, .who { margin-top: 14px; }
-  .who { color: var(--dim); }
-  .cite { color: var(--faint); font-size: 14px; white-space: nowrap; }
-  .cite:hover { color: var(--ink); }
+  /* the opening: the answer on the left, the door on the right */
+  .top { margin-top: 56px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 380px); gap: 56px; align-items: center; }
+  .when { display: flex; align-items: center; gap: 10px; margin: 0 0 18px; font-size: 15px; font-weight: 650; font-variation-settings: "ROND" 0; font-variant-numeric: tabular-nums; }
+  .when .flag { width: 22px; height: 22px; }
+  .when em { font-style: normal; font-weight: 600; color: var(--red); padding: 3px 10px; border-radius: 99px; background: rgba(212, 61, 42, .1); }
+  .when em:empty { display: none; }
+  h1 { font-size: clamp(34px, 5vw, 58px); line-height: 1.04; letter-spacing: -.03em; margin: 0 0 20px; max-width: none; }
+  .deck { font-size: clamp(17px, 1.7vw, 19px); margin: 0; color: var(--dim); max-width: 54ch; }
+  .ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; margin-top: 28px; }
+  .ctas .file { padding: 13px 22px; border-radius: 99px; }
+  .ghost { font-weight: 600; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
   .art { position: relative; }
 
-  h2 { margin-bottom: 24px; }
-  h3 { font-size: 19px; font-weight: 650; margin: 0 0 10px; font-variation-settings: "ROND" 100, "opsz" 24; }
-  .body { color: var(--dim); max-width: 68ch; margin: 0 0 14px; }
-  .body.lead { margin-bottom: 26px; }
+  main > section.tight { margin-top: 72px; }
+  h2 { margin-bottom: 16px; }
+  h3 { font-size: 14px; font-weight: 600; color: var(--faint); margin: 0 0 12px; font-variation-settings: "ROND" 0; }
+  .body { color: var(--dim); max-width: 64ch; margin: 0 0 22px; }
   code { font: 14px/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
-  .body code, .faq code, .dead code { padding: 2px 7px; border-radius: 7px; background: var(--well); color: var(--ink); white-space: nowrap; }
+  .flag { flex: none; width: 20px; height: 20px; }
+  section[id] { scroll-margin-top: 90px; }
 
-  .signs { margin: 0 0 22px; padding-left: 1.1em; color: var(--dim); max-width: 68ch; }
-  .signs li + li { margin-top: 6px; }
-  .dead { margin: 0 0 30px; display: grid; gap: 10px; }
-  .dead div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 14px; }
-  .dead dt { font-weight: 650; min-width: 5.6em; }
-  .dead dd { margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
-
-  /* three panels side by side: the three places to look, then the three resolvers */
-  .trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-bottom: 26px; }
-  .box { padding: 20px 22px 22px; }
-  .box ol { margin: 0; padding-left: 1.2em; color: var(--dim); font-size: 16px; }
-  .box li + li { margin-top: 6px; }
-  .box h3 { display: flex; align-items: center; margin-bottom: 2px; }
-  .box h3:has(+ ol) { margin-bottom: 10px; }
-  .box h3 a { text-decoration: none; }
-  .box h3 a:hover { text-decoration: underline; }
-  .flag { flex: none; margin-right: 10px; }
-  .by { margin: 0; font-size: 14px; color: var(--faint); font-variation-settings: "ROND" 0; }
-  .kind { margin: 14px 0 6px; font-size: 12.5px; font-weight: 600; color: var(--faint); font-variation-settings: "ROND" 0; }
+  /* out with these, in with those */
+  .swap { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 18px; align-items: center; }
+  .box { padding: 18px 20px 20px; align-self: stretch; }
+  .arrow { width: 26px; height: 26px; fill: none; stroke: var(--faint); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .gone + .gone { margin-top: 12px; }
+  .gone b { display: block; font-weight: 650; margin-bottom: 6px; }
+  .gone p { margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .gone code { padding: 4px 9px; border-radius: 8px; background: rgba(212, 61, 42, .09); color: var(--red); text-decoration: line-through; text-decoration-thickness: 1px; }
+  .row { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); align-items: center; gap: 12px; }
+  .row + .row { margin-top: 8px; }
+  .who { display: flex; align-items: center; gap: 9px; font-weight: 650; }
   /* the install box's command line, holding an address: nothing to prompt for */
   .cmd code::before { content: none; }
   .cmd code { color: #d7f5e0; font-size: 13px; }
 
-  .unsigned { margin: 22px 0; max-width: 68ch; font-size: 15px; line-height: 1.5; }
-  .get { max-width: 420px; }
+  /* where the setting is: a device picker over three steps */
+  .where { margin-top: 18px; padding: 18px 20px 20px; }
+  .devs { margin: 0 0 16px; flex-wrap: wrap; border-radius: 22px; }
+  .devs input { position: absolute; opacity: 0; pointer-events: none; }
+  .devs label { padding: 8px 16px; font-size: 15px; }
+  .steps { display: none; margin: 0; padding-left: 1.3em; max-width: 62ch; }
+  .steps li + li { margin-top: 7px; }
+  .steps code { padding: 2px 7px; border-radius: 7px; background: var(--well); }
+  .where:has([value="win"]:checked) [data-dev="win"],
+  .where:has([value="mac"]:checked) [data-dev="mac"],
+  .where:has([value="ios"]:checked) [data-dev="ios"],
+  .where:has([value="android"]:checked) [data-dev="android"],
+  .where:has([value="router"]:checked) [data-dev="router"] { display: block; }
+  .after { margin: 14px 0 0; font-size: 14.5px; color: var(--faint); }
 
-  .faq { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 48px; margin-bottom: 40px; }
-  .faq p { margin: 0; color: var(--dim); }
+  /* what most readers can skip, folded away */
+  .folds { margin-top: 10px; }
+  .folds details, .faq details { border-bottom: 1px solid var(--hair); }
+  summary { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 15px 2px; cursor: pointer; font-weight: 650; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: ""; flex: none; width: 9px; height: 9px; border-right: 1.8px solid var(--faint); border-bottom: 1.8px solid var(--faint); transform: translateY(-3px) rotate(45deg); transition: transform .2s; }
+  details[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
+  summary:hover::after { border-color: var(--ink); }
+  details > p { margin: 0 0 14px; color: var(--dim); max-width: 68ch; }
+  details > p:last-child { margin-bottom: 20px; }
+  .trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; margin: 4px 0 18px; }
+  h4 { display: flex; align-items: center; gap: 9px; margin: 0; font-size: 17px; font-weight: 650; }
+  h4 a { text-decoration: none; }
+  h4 a:hover { text-decoration: underline; }
+  .by { margin: 2px 0 10px; font-size: 13.5px; color: var(--faint); font-variation-settings: "ROND" 0; }
+
+  /* the app, as the way to not come back to this page */
+  .pitch { margin-top: 34px; padding: 24px 26px; border-radius: 18px; background: var(--forest); color: #fff; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 32px; }
+  .pitch h3 { font-size: 22px; font-weight: 700; color: #fff; margin: 0 0 4px; font-variation-settings: "ROND" 100, "opsz" 24; }
+  .pitch p { margin: 0; max-width: 54ch; color: #cfe3d6; }
+  .pitch .file { background: #fff; color: #0c1a12; border-radius: 99px; padding: 12px 20px; }
+
+  /* the story: dated rows beside the announcement itself */
+  .story { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 440px); gap: 56px; align-items: start; }
+  .line { list-style: none; margin: 0; padding: 0; }
+  .line li { position: relative; padding: 0 0 26px 26px; }
+  .line li::before { content: ""; position: absolute; left: 0; top: 7px; width: 9px; height: 9px; border-radius: 50%; background: #c3cbc5; }
+  .line li::after { content: ""; position: absolute; left: 4px; top: 22px; bottom: -2px; width: 1px; background: var(--hair); }
+  .line li:last-child { padding-bottom: 0; }
+  .line li:last-child::after { content: none; }
+  .line .last::before { background: var(--red); box-shadow: 0 0 0 4px rgba(212, 61, 42, .16); }
+  .line time { font-weight: 650; font-size: 15px; font-variation-settings: "ROND" 0; font-variant-numeric: tabular-nums; }
+  .line .last time { color: var(--red); }
+  .line p { margin: 3px 0 0; color: var(--dim); max-width: 56ch; }
+  figure { margin: 0; }
+  .shot { display: block; border-radius: 14px; overflow: hidden; box-shadow: 0 0 0 1px var(--hair), 0 18px 40px -22px rgba(12, 26, 18, .4); transform: rotate(1.2deg); transition: transform .2s; }
+  .shot:hover { transform: rotate(0); }
+  .shot img { display: block; width: 100%; height: auto; }
+  blockquote { margin: 26px 0 0; padding-left: 18px; border-left: 3px solid var(--leaf); }
+  blockquote p { margin: 0; font-size: 19px; line-height: 1.35; font-weight: 600; font-variation-settings: "ROND" 100; text-wrap: pretty; }
+  blockquote footer { margin-top: 10px; font-size: 14px; color: var(--faint); }
+  .sub { margin: 56px 0 14px; }
+  .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .fact { padding: 16px 18px 18px; }
+  .fact h4 { font-variation-settings: "ROND" 100; }
+  .fact p { margin: 6px 0 0; font-size: 15.5px; color: var(--dim); }
+  .srcs { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+
+  .faq { max-width: 760px; border-top: 1px solid var(--hair); }
+  .faq summary { font-size: 17.5px; }
 
   @media (max-width: 900px) {
-    .top { grid-template-columns: 1fr; gap: 28px; margin-top: 40px; }
-    .art { max-width: 400px; width: 100%; margin-inline: auto; }
-    .trio, .faq { grid-template-columns: 1fr; }
-    .trio { gap: 14px; }
-    .faq { gap: 24px; }
+    .top { grid-template-columns: 1fr; gap: 28px; margin-top: 36px; }
+    .art { max-width: 340px; width: 100%; margin-inline: auto; order: 2; }
+    .swap { grid-template-columns: 1fr; gap: 8px; }
+    .arrow { transform: rotate(90deg); margin-inline: auto; }
+    .story { grid-template-columns: 1fr; gap: 36px; }
+    .trio, .facts { grid-template-columns: 1fr; }
+    .facts { gap: 12px; }
+    .row { grid-template-columns: 1fr; gap: 5px; }
   }
   @media (prefers-color-scheme: dark) {
-    .flag > circle { stroke: #e8efe9; stroke-opacity: .22; }
+    .flag :global(circle[fill="none"]) { stroke: #e8efe9; stroke-opacity: .22; }
+    .when em { background: rgba(244, 109, 92, .13); }
+    .gone code { background: rgba(244, 109, 92, .12); }
+    .pitch { background: #14362a; box-shadow: inset 0 0 0 1px rgba(127, 217, 155, .18); }
+    .line li::before { background: #4a574f; }
+    .line .last::before { background: var(--red); }
+    .shot { box-shadow: 0 0 0 1px var(--edge), 0 22px 44px -22px #000; }
   }
 </style>

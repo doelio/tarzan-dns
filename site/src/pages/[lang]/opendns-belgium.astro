@@ -1,0 +1,10 @@
+---
+import Guide from "../../components/Guide.astro";
+import { langs } from "../../i18n";
+
+export function getStaticPaths() {
+  return langs.filter((l) => l !== "en").map((lang) => ({ params: { lang } }));
+}
+---
+
+<Guide lang={Astro.params.lang} id="ob" />

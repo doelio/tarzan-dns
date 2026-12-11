@@ -10,12 +10,14 @@ rmSync(out + "/fonts", { recursive: true, force: true });
 
 const catalog = readFileSync("../internal/catalog/providers.json", "utf8");
 const version = readFileSync("../VERSION", "utf8").trim();
+const oblivious = readFileSync("../internal/catalog/oblivious.json", "utf8");
 
 writeFileSync(out + "/mock.js", `// Stand-in for the app's Go backend.
 (() => {
   const lang = new URLSearchParams(location.search).get("lang");
   if (lang) { try { localStorage.setItem("tz.lang", lang); } catch (_) {} }
   const cat = ${catalog.trim()};
+  const obl = ${oblivious.trim()};
   const ms = { dnssb: 24, ffmuc: 31, ledns: 20, dnsforge: 28, adguard: 21, dnsbunker: 23, appliedprivacy: 38, digitalcourage: 30, dns4eu: 19, nksc: 48, certlv: 50 };
   const p = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "";
   const os = /win/i.test(p) ? "windows" : /linux|x11/i.test(p) && !/android/i.test(navigator.userAgent) ? "linux" : "darwin";
@@ -28,7 +30,8 @@ writeFileSync(out + "/mock.js", `// Stand-in for the app's Go backend.
     return prov && { prov, variant: prov.variants.find((v) => v.id === vid) || prov.variants[0] };
   };
   const status = () => {
-    const ups = on ? settings.selection.map(find).filter(Boolean).map(({ prov, variant }, i) => {
+    const ups = on && settings.oblivious ? obl.targets.map((x, i) => ({ key: "oblivious:" + x.id, label: x.name, served: i ? 0 : queries - hits, ms: 92 + 9 * i, proto: "ODoH", healthy: true, error: "" }))
+      : on ? settings.selection.map(find).filter(Boolean).map(({ prov, variant }, i) => {
       const can = { DoH: !!variant.doh, DoT: !!variant.dotHost, DoQ: !!variant.doq };
       const proto = can[settings.protocol] ? settings.protocol : can.DoQ ? "DoQ" : can.DoH ? "DoH" : "DoT";
       return { key: prov.id + ":" + variant.id, label: prov.name, served: i ? 3 : queries - hits, ms: ms[prov.id] + (proto === "DoQ" ? -3 : 0), proto, healthy: true, error: "" };
@@ -42,11 +45,12 @@ writeFileSync(out + "/mock.js", `// Stand-in for the app's Go backend.
   window.go = { main: { App: {
     GetCatalog: async () => cat,
     GetSettings: async () => settings,
+    GetOblivious: async () => obl,
     SaveSettings: async (s) => { settings = s; },
     GetStatus: async () => status(),
     Connect: async (s) => {
       if (s) settings = s;
-      if (!settings.selection.length) throw new Error("E_PICK_ONE");
+      if (!settings.selection.length && !settings.oblivious) throw new Error("E_PICK_ONE");
       await wait(650); on = true; return status();
     },
     Disconnect: async () => { await wait(250); on = false; return status(); },

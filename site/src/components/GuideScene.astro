@@ -6,9 +6,10 @@ import { siCisco, siQuad9, siCloudflare } from "simple-icons";
 import { flags } from "../flags";
 import { cut, dabs, type Patch } from "../paint";
 
-const { alt, id } = Astro.props as { alt: string; id: "be" | "fr" };
+const { alt, id } = Astro.props as { alt: string; id: "be" | "ob" | "fr" };
 const sets = {
   be: [{ x: 170, name: "1.1.1.1", year: "2027", cc: "BE", icon: siCloudflare, gone: false }],
+  ob: [{ x: 170, name: "OpenDNS", year: "2026", cc: "BE", icon: siCisco, gone: false }],
   fr: [
     { x: 70, name: "OpenDNS", year: "2024", cc: "FR", icon: siCisco, gone: true },
     { x: 270, name: "Quad9", year: "2026", cc: "FR", icon: siQuad9, gone: true },

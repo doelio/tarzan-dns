@@ -91,6 +91,96 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://tarzandns.eu/privacy/"/>
   </url>
   <url>
+    <loc>https://tarzandns.eu/check/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tarzandns.eu/check/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://tarzandns.eu/fr/check/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://tarzandns.eu/es/check/"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://tarzandns.eu/nl/check/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://tarzandns.eu/de/check/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tarzandns.eu/check/"/>
+  </url>
+  <url>
+    <loc>https://tarzandns.eu/fr/check/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tarzandns.eu/check/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://tarzandns.eu/fr/check/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://tarzandns.eu/es/check/"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://tarzandns.eu/nl/check/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://tarzandns.eu/de/check/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tarzandns.eu/check/"/>
+  </url>
+  <url>
+    <loc>https://tarzandns.eu/es/check/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tarzandns.eu/check/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://tarzandns.eu/fr/check/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://tarzandns.eu/es/check/"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://tarzandns.eu/nl/check/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://tarzandns.eu/de/check/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tarzandns.eu/check/"/>
+  </url>
+  <url>
+    <loc>https://tarzandns.eu/nl/check/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tarzandns.eu/check/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://tarzandns.eu/fr/check/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://tarzandns.eu/es/check/"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://tarzandns.eu/nl/check/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://tarzandns.eu/de/check/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tarzandns.eu/check/"/>
+  </url>
+  <url>
+    <loc>https://tarzandns.eu/de/check/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tarzandns.eu/check/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://tarzandns.eu/fr/check/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://tarzandns.eu/es/check/"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://tarzandns.eu/nl/check/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://tarzandns.eu/de/check/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tarzandns.eu/check/"/>
+  </url>
+  <url>
+    <loc>https://tarzandns.eu/opendns-belgium/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tarzandns.eu/opendns-belgium/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://tarzandns.eu/fr/opendns-belgium/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://tarzandns.eu/es/opendns-belgium/"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://tarzandns.eu/nl/opendns-belgium/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://tarzandns.eu/de/opendns-belgium/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tarzandns.eu/opendns-belgium/"/>
+  </url>
+  <url>
+    <loc>https://tarzandns.eu/fr/opendns-belgium/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tarzandns.eu/opendns-belgium/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://tarzandns.eu/fr/opendns-belgium/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://tarzandns.eu/es/opendns-belgium/"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://tarzandns.eu/nl/opendns-belgium/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://tarzandns.eu/de/opendns-belgium/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tarzandns.eu/opendns-belgium/"/>
+  </url>
+  <url>
+    <loc>https://tarzandns.eu/es/opendns-belgium/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tarzandns.eu/opendns-belgium/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://tarzandns.eu/fr/opendns-belgium/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://tarzandns.eu/es/opendns-belgium/"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://tarzandns.eu/nl/opendns-belgium/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://tarzandns.eu/de/opendns-belgium/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tarzandns.eu/opendns-belgium/"/>
+  </url>
+  <url>
+    <loc>https://tarzandns.eu/nl/opendns-belgium/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tarzandns.eu/opendns-belgium/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://tarzandns.eu/fr/opendns-belgium/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://tarzandns.eu/es/opendns-belgium/"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://tarzandns.eu/nl/opendns-belgium/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://tarzandns.eu/de/opendns-belgium/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tarzandns.eu/opendns-belgium/"/>
+  </url>
+  <url>
+    <loc>https://tarzandns.eu/de/opendns-belgium/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tarzandns.eu/opendns-belgium/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://tarzandns.eu/fr/opendns-belgium/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://tarzandns.eu/es/opendns-belgium/"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://tarzandns.eu/nl/opendns-belgium/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://tarzandns.eu/de/opendns-belgium/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tarzandns.eu/opendns-belgium/"/>
+  </url>
+  <url>
     <loc>https://tarzandns.eu/1111-belgium/</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://tarzandns.eu/1111-belgium/"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://tarzandns.eu/fr/1111-belgium/"/>

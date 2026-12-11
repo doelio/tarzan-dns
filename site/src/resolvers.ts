@@ -29,5 +29,6 @@ export const events = [
   { id: "opendns", source: "https://torrentfreak.com/opendns-suspends-service-in-france-due-to-canal-piracy-blocking-order-240629/" },
   { id: "italy", source: "https://torrentfreak.com/italy-fines-cloudflare-e14-million-for-refusing-to-filter-pirate-sites-on-public-1-1-1-1-dns/" },
   { id: "quad9", source: "https://torrentfreak.com/quad9-exits-france-as-expired-piracy-order-lingers-at-google-and-isps/" },
+  { id: "opendnsbe", source: "https://community.cisco.com/t5/security-knowledge-base/opendns-service-unavailable-to-users-in-belgium/ta-p/5590519" },
   { id: "cloudflare", source: "https://blog.cloudflare.com/1111-withdrawal-from-belgium/" },
 ];
