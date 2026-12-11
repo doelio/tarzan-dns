@@ -1,107 +1,94 @@
+<p align="center">
+  <img src="docs/demo.gif" width="860" alt="tarzanDNS on a Mac: switching it off and on, adding a resolver, opening its details and hiding your IP address">
+</p>
+
 # tarzanDNS
 
-tarzanDNS encrypts every DNS lookup your computer makes and sends it to
-European resolvers you pick. If one fails, it asks the next.
-
-![Switching tarzanDNS on, adding a resolver and opening its details](docs/demo.gif)
-
-Try it in the browser at [tarzandns.eu](https://tarzandns.eu).
+Encrypted DNS through EU resolvers you pick. If one is down or blocked, you're
+on the next one.
 
 ## Install
 
-**macOS and Linux**
+macOS and Linux:
 
     curl -fsSL https://tarzandns.eu/install.sh | sh
 
-**Windows** ([Scoop](https://scoop.sh))
+Windows, with [Scoop](https://scoop.sh):
 
     scoop bucket add tarzandns https://github.com/doelio/tarzan-dns
     scoop install tarzandns
 
-Or download a build from [tarzandns.eu](https://tarzandns.eu/#download) or the
-[releases page](https://github.com/doelio/tarzan-dns/releases/latest). The
-macOS build is signed and notarised by Apple. The Windows build is not signed
-by Microsoft yet, so SmartScreen warns the first time; the site's Download tab
-says what to allow.
+Or download it from the [releases page](https://github.com/doelio/tarzan-dns/releases/latest).
+The Windows build isn't signed yet, so SmartScreen asks once: More info, then
+Run anyway.
 
-Linux needs systemd-resolved. The app checks tarzandns.eu once a day for
-updates. No account, no telemetry.
+## Why
 
-## Features
+<img src="docs/leaving.jpg" width="860" alt="A hooded figure walks past a row of doors: OpenDNS and Quad9 in France are broken open, it knocks on 1.1.1.1 in Belgium, and the last door has a question mark">
 
-- Encrypts every lookup over DNS-over-HTTPS, TLS or QUIC.
-- Asks the next resolver if the first has not answered in 400 ms.
-- Restores your DNS settings when you disconnect or quit, or at the next
-  launch after a crash.
-- Shows each resolver's operator, country, logging policy and court-ordered
-  blocks.
+Public DNS services are being switched off country by country after court
+orders. France lost OpenDNS and Quad9; Belgium loses OpenDNS on 17 December
+and 1.1.1.1 on 2 January. With a few smaller EU resolvers lined up instead of
+one big one, you're never stuck.
 
-## Privacy
+## How it works
 
-What a resolver or your internet provider can learn, and what tarzanDNS does
-about it:
+<img src="docs/how.svg" width="860" alt="Your apps ask tarzanDNS on your computer; it sends the lookup encrypted to the first resolver, and if that one is down or blocked, to the next">
 
-- **Your provider** sees an encrypted connection to a resolver, not the names
-  you look up. It still sees the IP addresses of the sites you then visit; no
-  DNS tool changes that.
-- **Each lookup** is rebuilt before it leaves: only the name and record type
-  are kept, it is padded to a multiple of 128 bytes
-  ([RFC 8467](https://www.rfc-editor.org/rfc/rfc8467)) so its length does not
-  reveal the name, and it tells the resolver not to pass your subnet on to
-  other name servers ([RFC 7871](https://www.rfc-editor.org/rfc/rfc7871)).
-- **Spread mode** assigns each website to one of your resolvers and keeps it
-  there, so each resolver sees a share of your lookups and none sees all of
-  them.
-- **Oblivious DoH** ([RFC 9230](https://www.rfc-editor.org/rfc/rfc9230),
-  `tarzand up -oblivious`) sends each lookup, sealed, through a relay. The
-  relay sees your IP address and cannot read the lookup; the resolver reads
-  the lookup and sees the relay's address. Relays: Numa (Germany) and sh2o
-  (Spain). Resolvers: dnscry.pt in Frankfurt, Düsseldorf and Amsterdam. The
-  two would have to share logs to link a name to you. Lookups take about
-  100 ms instead of 30.
+- Encrypts every lookup (DNS over HTTPS, TLS or QUIC)
+- Next resolver after 400 ms without an answer
+- **Hide my IP address**: lookups go through a relay (see below)
+- **Spread mode**: each site sticks to one of your resolvers, so none of them
+  sees everything
+- Your old DNS settings come back when you quit (or at the next launch, after a
+  crash)
+
+No account, no telemetry. It checks tarzandns.eu once a day for updates.
+
+## Hide my IP address
+
+<img src="docs/odoh.svg" width="860" alt="You send a sealed lookup to a relay, which sees your IP but can't read it; the relay passes it to the resolver, which reads it but only sees the relay's IP">
+
+Each lookup is also padded to 128 bytes, so its length gives nothing away
+([RFC 8467](https://www.rfc-editor.org/rfc/rfc8467)), and asks the resolver not
+to pass your subnet on ([RFC 7871](https://www.rfc-editor.org/rfc/rfc7871)).
 
 ## Without a window
 
-`tarzand` is the same engine with no interface, for a server, a Raspberry Pi
-or a router. It reads the settings the app saves, or takes them as flags.
+`tarzand` is the same thing for a server, a Raspberry Pi or a router:
 
-    curl -fsSLo tarzand https://tarzandns.eu/download/tarzand-linux-amd64 && chmod +x tarzand
+    tarzand up                          # use the app's saved settings
+    tarzand up -mode spread             # spread mode
+    tarzand up -oblivious               # hide your IP address
+    tarzand up -listen 0.0.0.0:53       # answer for your whole network
+    tarzand restore                     # put the old DNS back
 
-Or build it for any platform (needs only Go; no GTK, no WebKit):
-
-    git clone https://github.com/doelio/tarzan-dns && cd tarzan-dns
-    CGO_ENABLED=0 go build ./cmd/tarzand
-
-    tarzand up                          # saved settings; Ctrl-C restores the system DNS
-    tarzand up -set dnssb:unfiltered,ffmuc:unfiltered -mode spread
-    tarzand up -oblivious
-    tarzand up -listen 0.0.0.0:53       # answer for the whole network, leave system DNS alone
-    tarzand list
-    tarzand restore                     # after a crash
-
-With `-listen` it changes nothing on the machine, so it also runs where there
-is no systemd-resolved: point `/etc/resolv.conf`, your DHCP server or your own
-Unbound or Pi-hole at it. A systemd unit is in
+With `-listen` it leaves the machine's own DNS alone, so you can point Pi-hole,
+AdGuard Home or your router at it. Get it with
+`curl -fsSLo tarzand https://tarzandns.eu/download/tarzand-linux-amd64` or build
+it with `CGO_ENABLED=0 go build ./cmd/tarzand`. There's a systemd unit in
 [docs/development.md](docs/development.md#tarzand).
 
-## Limits
+## Good to know
 
-- It sets DNS on this computer only, not on your router or other devices.
-- A VPN or mesh client that manages DNS itself (Tailscale MagicDNS, WARP)
-  wins over it.
-- Browsers with their own "secure DNS" turned on bypass it.
+- It changes DNS on the computer it runs on, not on your phone or router. For
+  the whole house, run `tarzand up -listen` on something that's always on.
+- A VPN that handles DNS itself, or a browser with its own secure DNS, takes
+  over from it.
+- Your internet provider can't read your lookups, but still sees the addresses
+  of the sites you visit.
+- On Linux it needs systemd-resolved.
 
 ## Build from source
 
-Needs Go 1.26+ and the [Wails](https://wails.io) CLI
-(`go install github.com/wailsapp/wails/v2/cmd/wails@latest`).
+Needs Go 1.26+ and the [Wails](https://wails.io) CLI.
 
     scripts/build-mac.sh                   # macOS
-    wails build -platform windows/amd64    # Windows, also cross-builds from macOS
-    scripts/build-linux.sh                 # Linux: needs libgtk-3-dev and libwebkit2gtk-4.1-dev
+    wails build -platform windows/amd64    # Windows, also from macOS
+    scripts/build-linux.sh                 # Linux, needs libgtk-3-dev and libwebkit2gtk-4.1-dev
 
-Tests: `go test ./...` (`-short` skips the ones that need live resolvers).
-More in [docs/development.md](docs/development.md).
+Tests: `go test ./...` (`-short` skips the ones that need the internet). More in
+[docs/development.md](docs/development.md).
 
 ## Licence
 

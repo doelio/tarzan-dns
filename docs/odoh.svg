@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="230" viewBox="0 0 880 230" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#62cf6a"/></marker>
+    <symbol id="lock" viewBox="0 0 16 16"><rect x="3" y="7" width="10" height="8" rx="2" fill="#62cf6a"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="#62cf6a" stroke-width="1.6"/></symbol>
+  </defs>
+  <rect width="880" height="230" rx="16" fill="#0f1712"/>
+  <text x="440" y="36" fill="#8fa396" font-size="13" text-anchor="middle">With "Hide my IP address" on, nobody gets both who you are and what you looked up.</text>
+  <rect x="32" y="66" width="220" height="110" rx="14" fill="#1d3a26" stroke="#62cf6a"/>
+  <text x="142" y="104" fill="#e8efe9" font-size="16" font-weight="600" text-anchor="middle">You</text>
+  <text x="142" y="128" fill="#9fd9a6" font-size="12.5" text-anchor="middle">your IP address</text>
+  <text x="142" y="148" fill="#9fd9a6" font-size="12.5" text-anchor="middle">+ sealed lookup</text>
+  <path d="M256 121 L320 121" stroke="#62cf6a" stroke-width="2.4" marker-end="url(#a)"/>
+  <use href="#lock" x="278" y="96" width="18" height="18"/>
+  <rect x="330" y="66" width="220" height="110" rx="14" fill="#151f19" stroke="#26352c"/>
+  <text x="440" y="100" fill="#e8efe9" font-size="16" font-weight="600" text-anchor="middle">Relay</text>
+  <text x="440" y="120" fill="#8fa396" font-size="12" text-anchor="middle">Numa (DE) or sh2o (ES)</text>
+  <text x="440" y="146" fill="#e8efe9" font-size="12.5" text-anchor="middle">sees your IP</text>
+  <text x="440" y="164" fill="#e5534b" font-size="12.5" text-anchor="middle">can't read the lookup</text>
+  <path d="M554 121 L618 121" stroke="#62cf6a" stroke-width="2.4" marker-end="url(#a)"/>
+  <use href="#lock" x="576" y="96" width="18" height="18"/>
+  <rect x="628" y="66" width="220" height="110" rx="14" fill="#151f19" stroke="#26352c"/>
+  <text x="738" y="100" fill="#e8efe9" font-size="16" font-weight="600" text-anchor="middle">Resolver</text>
+  <text x="738" y="120" fill="#8fa396" font-size="12" text-anchor="middle">dnscry.pt (DE, NL)</text>
+  <text x="738" y="146" fill="#e8efe9" font-size="12.5" text-anchor="middle">reads the lookup</text>
+  <text x="738" y="164" fill="#e5534b" font-size="12.5" text-anchor="middle">sees only the relay's IP</text>
+  <text x="440" y="208" fill="#5b6b61" font-size="12" text-anchor="middle">About 100 ms per lookup instead of 30. Based on Oblivious DoH (RFC 9230).</text>
+</svg>
