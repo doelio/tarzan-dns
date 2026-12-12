@@ -1,0 +1,16 @@
+# tarzanDNS
+
+> Encrypted DNS through EU resolvers you pick. Automatically fails over after 400 ms if a resolver is down or blocked, with optional oblivious relay padding and spread mode.
+
+## Core Links
+- Website: https://tarzandns.eu/
+- Source Repository: https://github.com/doelio/tarzan-dns
+- Releases: https://github.com/doelio/tarzan-dns/releases/latest
+- Development & Headless Daemon Guide (`tarzand`): https://github.com/doelio/tarzan-dns/blob/main/docs/development.md
+
+## Key Features
+- **Encrypted Lookups**: Supports DNS over HTTPS (DoH), DNS over TLS (DoT), and DNS over QUIC (DoQ).
+- **Automatic Failover**: Switches to the next configured EU resolver after 400 ms without an answer.
+- **Hide My IP Address**: Routes lookups through an oblivious relay with RFC 8467 128-byte padding and RFC 7871 subnet protection.
+- **Spread Mode**: Pins each domain consistently to one resolver so no single provider sees all queries.
+- **Desktop & Daemon (`tarzand`)**: Tray desktop client for macOS/Linux/Windows plus headless `tarzand` CLI for routers, Raspberry Pi, and servers.
