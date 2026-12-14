@@ -3,7 +3,7 @@
 name: windows
 on:
   push:
-    branches: [next]
+    branches: [main, next]
   workflow_dispatch:
 jobs:
   test:
