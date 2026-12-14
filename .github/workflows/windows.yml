@@ -1,0 +1,78 @@
+# Runs the Windows side for real on a throwaway machine: takes over the
+# system DNS, looks names up, pauses, and puts everything back.
+name: windows
+on:
+  push:
+    branches: [next]
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: go vet ./internal/... ./cmd/tarzand
+      - run: go test -short -v ./internal/...
+      - run: go build -o tarzand.exe ./cmd/tarzand
+      - name: The machine
+        run: |
+          Get-NetAdapter | Format-Table Name,InterfaceDescription,Status,ifIndex -AutoSize
+          Get-NetRoute -DestinationPrefix 0.0.0.0/0 | Format-Table -AutoSize
+          Get-DnsClientServerAddress | Where-Object ServerAddresses | Format-Table InterfaceAlias,AddressFamily,ServerAddresses -AutoSize
+      - name: Connect, look names up, crash, restore
+        run: |
+          $ErrorActionPreference = "Stop"
+          function Dns { Get-DnsClientServerAddress | Where-Object ServerAddresses | Sort-Object InterfaceAlias,AddressFamily | Format-Table InterfaceAlias,AddressFamily,ServerAddresses -AutoSize | Out-String -Width 200 }
+          $before = Dns; $before
+          $p = Start-Process .\tarzand.exe -ArgumentList "up","-direct","example.org,lan","-save" -PassThru -NoNewWindow -RedirectStandardOutput up.log -RedirectStandardError up.err
+          Start-Sleep 15
+          Get-Content up.log, up.err
+          if ($p.HasExited) { throw "tarzand stopped by itself" }
+          $during = Dns; $during
+          if ($during -notmatch "127\.0\.0\.1") { throw "the system DNS was not taken over" }
+          Clear-DnsClientCache
+          Resolve-DnsName example.com -Type A | Format-Table -AutoSize
+          Resolve-DnsName www.example.org -Type A | Format-Table -AutoSize
+          # which resolver asked on our behalf: not the machine's own, if the lookup went out encrypted
+          Resolve-DnsName whoami.ds.akahelp.net -Type TXT | Format-List Strings
+          Stop-Process -Id $p.Id -Force
+          Start-Sleep 1
+          .\tarzand.exe restore
+          $after = Dns; $after
+          if ($after -ne $before) { throw "the DNS settings are not what they were" }
+          Clear-DnsClientCache
+          Resolve-DnsName example.net -Type A | Format-Table -AutoSize
+      - name: Pause on wired networks
+        run: |
+          $ErrorActionPreference = "Stop"
+          function Dns { Get-DnsClientServerAddress | Where-Object ServerAddresses | Sort-Object InterfaceAlias,AddressFamily | Format-Table InterfaceAlias,AddressFamily,ServerAddresses -AutoSize | Out-String -Width 200 }
+          $f = "$env:APPDATA\tarzanDNS\settings.json"
+          Get-Content $f
+          $s = Get-Content $f -Raw | ConvertFrom-Json
+          $s.pause.wired = $true
+          $s | ConvertTo-Json -Depth 10 | Set-Content $f
+          $before = Dns
+          $p = Start-Process .\tarzand.exe -ArgumentList "up" -PassThru -NoNewWindow -RedirectStandardOutput pause.log -RedirectStandardError pause.err
+          Start-Sleep 15
+          Get-Content pause.log, pause.err
+          if ($p.HasExited) { throw "tarzand stopped by itself" }
+          if (-not (Select-String -Path pause.log -Pattern "pause on this network" -Quiet)) { throw "it did not pause" }
+          if ((Dns) -ne $before) { throw "the DNS settings changed while paused" }
+          # now a saved network that is not this one: it should connect within a few seconds
+          Stop-Process -Id $p.Id -Force
+          $s.pause.wired = $false
+          $s.pause.networks = @(@{ id = "02:00:00:00:00:01"; name = "Elsewhere"; kind = "wired" })
+          $s | ConvertTo-Json -Depth 10 | Set-Content $f
+          $p = Start-Process .\tarzand.exe -ArgumentList "up" -PassThru -NoNewWindow -RedirectStandardOutput up2.log -RedirectStandardError up2.err
+          Start-Sleep 15
+          Get-Content up2.log, up2.err
+          if ((Dns) -notmatch "127\.0\.0\.1") { throw "it did not connect on a network that is not on the list" }
+          Stop-Process -Id $p.Id -Force
+          Start-Sleep 1
+          .\tarzand.exe restore
+          if ((Dns) -ne $before) { throw "the DNS settings are not what they were" }
