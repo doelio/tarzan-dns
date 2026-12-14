@@ -58,6 +58,8 @@ func explain(err error) string {
 		return "no resolver chosen: pass -set, or -oblivious"
 	case "E_NO_ANSWER":
 		return "none of the chosen resolvers answered; the system DNS settings were not touched"
+	case "E_DENIED":
+		return "changing the DNS settings needs administrator rights; run tarzand as administrator (or with sudo)"
 	case "E_NO_RESOLVED":
 		return "this system does not run systemd-resolved, so tarzand cannot change its DNS settings.\n" +
 			"Run it with -listen 127.0.0.1:53 and put \"nameserver 127.0.0.1\" in /etc/resolv.conf yourself."

@@ -27,3 +27,19 @@ func usable(in []string) []string {
 	}
 	return out
 }
+
+// notLocal drops servers on this computer itself, with or without a port.
+func notLocal(in []string) []string {
+	var out []string
+	for _, s := range in {
+		host, _, _ := strings.Cut(s, "#")
+		if ap, err := netip.ParseAddrPort(host); err == nil {
+			host = ap.Addr().String()
+		}
+		if ip, err := netip.ParseAddr(host); err == nil && ip.IsLoopback() {
+			continue
+		}
+		out = append(out, s)
+	}
+	return out
+}

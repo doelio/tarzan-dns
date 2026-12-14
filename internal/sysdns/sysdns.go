@@ -83,6 +83,13 @@ func Apply(ip string, port int) error {
 		if err != nil {
 			return err
 		}
+		// A forwarder's address among the saved servers means an earlier
+		// run ended without its backup. Putting it back would leave the
+		// computer asking a forwarder that has stopped.
+		for i := range b.Entries {
+			b.Entries[i].Servers = notLocal(b.Entries[i].Servers)
+			b.Entries[i].Extra = notLocal(b.Entries[i].Extra)
+		}
 		if err := saveBackup(b); err != nil {
 			return err
 		}
