@@ -1,23 +1,23 @@
 {
-  "version": "0.3.0",
+  "version": "0.4.0",
   "artifacts": {
     "darwin": {
       "url": "https://tarzandns.eu/download/tarzanDNS-mac.zip",
-      "sha256": "a06b0148f56816e866df6e03858e1d8be299f8bc27b82412b6de6d53550959e7",
-      "size": 15547375,
-      "sig": "7EYooDytF3On19105RqcPYpRDxv09UE/d1QAZv1nN35mK3/J6ICs04vjRrV1pzyYZh3ZKWWmdszeZaWdrR18BA=="
+      "sha256": "e925fb19ec91f14c1c7cccc138a1b305c463add206e05aa45a524146b19dfb25",
+      "size": 15670086,
+      "sig": "l2JuLs+Murciuvn0xsOzGdwlS8dSkcL4rEnjQHA0e/IrE0VMtjEcY7PkbZOw35muB0fauE2ASB+7RQZxvLuTAw=="
     },
     "linux-amd64": {
       "url": "https://tarzandns.eu/download/tarzanDNS-linux-amd64",
-      "sha256": "0958944e1edbc0dd4e43150664765e8af4d6764e9bbb8b799c4312bfcd5ccacb",
-      "size": 14802920,
-      "sig": "8W8tnno1Ifdp8JPjCc4BhmFJ/aJX4fp4bLaoJgtefsAzWfvEIoGgY8j9CvnTUsFQ2axl7ml2alWaEJarKcGbAA=="
+      "sha256": "d463fd92bf44265ec47776c2a9c231714e693726f5b34d7c4b7bbe866b7d4fdd",
+      "size": 14998824,
+      "sig": "Os1f9tDySyL2U90P+905vDcTXNQseY3fgn5EWiDHzD3hZBfgl6iJAk9lgffqUFBcw+PyJTwiSAE76q1FfCVkAg=="
     },
     "windows-amd64": {
       "url": "https://tarzandns.eu/download/tarzanDNS-windows.exe",
-      "sha256": "50434039a83a9308b0aab5550eab02565258d61aa77b54afcf8b8e10164ab2ac",
-      "size": 15957504,
-      "sig": "njORCia15198jXE5/3JqFpujdtdXmq0iEH+L05bTATrK5+Yrpz4L3wVdm1sfaUDAW7Y7LmmAVnF9p+lnOcWrDQ=="
+      "sha256": "e7476bcfa4b4890bf4323be1642b3e5b8549920c56ca34748744fff8eb12849a",
+      "size": 16157696,
+      "sig": "DcEXthvSWedU/BKeB1U7mMqiG9fzRBHwO7tLXjq0Lk8TRDI6+fz36npXXo73ENUJEwaMWzbiNxmODIFn1dlTBw=="
     }
   }
 }
