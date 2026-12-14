@@ -34,6 +34,34 @@ over a 16-byte key kept in `spread.key` beside the settings). A site's lookups
 go to its first-ranked resolver; if that one is cooling down, to its second,
 and no other site moves.
 
+### Exceptions
+
+`Settings.Direct` lists domains that skip the resolvers (what a VPN client
+calls split tunnelling, for DNS). `proxy.Server.Resolve` passes a lookup for
+one of them, or for anything under it, to the network's own DNS server as
+plain DNS and does not cache the answer. `sysdns.NetworkServers` finds that
+server while the system resolver points at the forwarder: on macOS from the
+DHCP lease (`ipconfig getpacket`), on Windows from `DhcpNameServer` in the
+registry, on Linux from the backup; servers that were set by hand before
+tarzanDNS took over come first.
+
+### Pausing on a network
+
+`Settings.Pause` holds two switches (every Wi-Fi network, every wired one) and
+a list of saved networks. From Connect to Disconnect `engine.watchNetwork`
+looks at the network every four seconds, and only while there is a rule: on a
+network to pause on it puts the system DNS back and stops the forwarder, and
+on any other it starts again. Without a default route, behind a tunnel, or
+before the router has been heard from, it leaves things as they are.
+
+A network is told apart by its router's hardware address (`sysdns.Network.ID`,
+from the ARP or neighbour table), not by its Wi-Fi name. macOS since 14 and
+Windows 11 since 24H2 give the name only to programs allowed to read the
+computer's location, and asking for that would be odd for this app. The
+address needs no permission and works for a cable too; the user names saved
+networks themselves. Where the system still reveals the Wi-Fi name it is used
+as the first name.
+
 ### Oblivious DoH
 
 `internal/upstream/odoh.go` implements the client side of RFC 9230 on Go's
@@ -77,7 +105,12 @@ The catalog is `internal/catalog/providers.json`, built from the
 [eualternative.eu list](https://eualternative.eu/guides/quad9-alternatives/)
 and each operator's own documentation: DNS.SB, dnsforge, le_dns, AdGuard DNS,
 DNSBunker, Applied Privacy, FFMUC, Digitalcourage, DNS4EU, NKSC (Lithuania)
-and CERT.LV (Latvia).
+and CERT.LV (Latvia). Added in December 2026, from the operators' pages and
+checked with `go run ./cmd/probe`: UncensoredDNS (Denmark), CZ.NIC ODVR
+(Czechia), Restena (Luxembourg), DNS4ALL (Netherlands), FDN, Aquilenet and La
+Contre-Voie (France) and dismail.de (Germany). A resolver goes in when its
+operator sits in the EU, says so, and documents the endpoints; one that
+applies blocking orders gets a caveat.
 
 ## Platform notes
 
@@ -116,6 +149,10 @@ the API rather than in this repository:
 - a redirect rule sending `www.tarzandns.eu` to the bare domain,
 - "Always Use HTTPS",
 - a rate limit on `/download/` (15 requests per 10 seconds per address).
+
+`/exceptions/` and `/networks/` explain those two settings (`Feature.astro`,
+listed in `site/src/features.ts`, drawn by `FeatureScene.astro`). A new page
+also needs its addresses in `site/public/sitemap.xml`, which is kept by hand.
 
 ### The DNS check
 

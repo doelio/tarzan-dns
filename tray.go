@@ -49,16 +49,16 @@ func setTrayIcon(connected bool) {
 	}
 }
 
-// Tray menu text. Keys: off, on, connect, disconnect, open, quit.
-var trayText = map[string][6]string{
-	"en": {"Not connected", "Connected", "Connect", "Disconnect", "Open tarzanDNS", "Quit tarzanDNS"},
-	"fr": {"Non connecté", "Connecté", "Connecter", "Déconnecter", "Ouvrir tarzanDNS", "Quitter tarzanDNS"},
-	"es": {"Sin conexión", "Conectado", "Conectar", "Desconectar", "Abrir tarzanDNS", "Salir de tarzanDNS"},
-	"nl": {"Niet verbonden", "Verbonden", "Verbinden", "Verbinding verbreken", "tarzanDNS openen", "tarzanDNS afsluiten"},
-	"de": {"Nicht verbunden", "Verbunden", "Verbinden", "Trennen", "tarzanDNS öffnen", "tarzanDNS beenden"},
+// Tray menu text. Keys: off, on, connect, disconnect, open, quit, paused.
+var trayText = map[string][7]string{
+	"en": {"Not connected", "Connected", "Connect", "Disconnect", "Open tarzanDNS", "Quit tarzanDNS", "Paused on this network"},
+	"fr": {"Non connecté", "Connecté", "Connecter", "Déconnecter", "Ouvrir tarzanDNS", "Quitter tarzanDNS", "En pause sur ce réseau"},
+	"es": {"Sin conexión", "Conectado", "Conectar", "Desconectar", "Abrir tarzanDNS", "Salir de tarzanDNS", "En pausa en esta red"},
+	"nl": {"Niet verbonden", "Verbonden", "Verbinden", "Verbinding verbreken", "tarzanDNS openen", "tarzanDNS afsluiten", "Gepauzeerd op dit netwerk"},
+	"de": {"Nicht verbunden", "Verbunden", "Verbinden", "Trennen", "tarzanDNS öffnen", "tarzanDNS beenden", "In diesem Netzwerk pausiert"},
 }
 
-func (a *App) trayStrings() (string, [6]string) {
+func (a *App) trayStrings() (string, [7]string) {
 	a.mu.Lock()
 	lang := a.lang
 	a.mu.Unlock()
@@ -79,11 +79,16 @@ func (a *App) trayReady() {
 	mOpen := systray.AddMenuItem("Open tarzanDNS", "")
 	mQuit := systray.AddMenuItem("Quit tarzanDNS", "")
 
-	lastLine, lastConnected, lastLang := "", false, ""
+	// "On" is connected or paused: either way the next click switches it off.
+	lastLine, lastConnected, lastOn, lastLang := "", false, false, ""
 	refresh := func() {
 		lang, t := a.trayStrings()
 		st := a.GetStatus()
+		on := st.Connected || st.Paused
 		line := t[0]
+		if st.Paused {
+			line = t[6]
+		}
 		if st.Connected {
 			line = t[1]
 			for _, u := range st.Stats.Upstreams {
@@ -100,18 +105,19 @@ func (a *App) trayReady() {
 			systray.SetTooltip("tarzanDNS: " + line)
 			lastLine = line
 		}
-		if st.Connected != lastConnected || lang != lastLang {
-			if st.Connected != lastConnected {
-				setTrayIcon(st.Connected)
-			}
-			if st.Connected {
+		if st.Connected != lastConnected {
+			setTrayIcon(st.Connected)
+			lastConnected = st.Connected
+		}
+		if on != lastOn || lang != lastLang {
+			if on {
 				mToggle.SetTitle(t[3])
 			} else {
 				mToggle.SetTitle(t[2])
 			}
 			mOpen.SetTitle(t[4])
 			mQuit.SetTitle(t[5])
-			lastConnected, lastLang = st.Connected, lang
+			lastOn, lastLang = on, lang
 		}
 	}
 
@@ -121,7 +127,7 @@ func (a *App) trayReady() {
 		for {
 			select {
 			case <-mToggle.ClickedCh:
-				if a.GetStatus().Connected {
+				if st := a.GetStatus(); st.Connected || st.Paused {
 					a.Disconnect()
 				} else if _, err := a.Connect(a.GetSettings()); err != nil {
 					// The window explains what went wrong and how to fix it.

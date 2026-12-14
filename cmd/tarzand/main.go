@@ -46,6 +46,8 @@ Flags for "up":
                  resolver never sees your address
   -listen addr   answer DNS on addr (for example 0.0.0.0:53) and leave the
                  system DNS settings alone
+  -direct a,b    domains to leave to the network's own DNS server, with
+                 everything under them (for example lan,corp.example)
   -save          keep these choices as the saved settings
   -quiet         print errors only
 `
@@ -102,6 +104,7 @@ func up(args []string) {
 	mode := fs.String("mode", "", "")
 	oblivious := fs.Bool("oblivious", false, "")
 	listen := fs.String("listen", "", "")
+	direct := fs.String("direct", "", "")
 	save := fs.Bool("save", false, "")
 	quiet := fs.Bool("quiet", false, "")
 	fs.Parse(args)
@@ -123,6 +126,16 @@ func up(args []string) {
 	}
 	if *oblivious {
 		s.Oblivious = true
+	}
+	if *direct != "" {
+		s.Direct = nil
+		for _, d := range strings.Split(*direct, ",") {
+			clean, ok := engine.CleanDomain(d)
+			if !ok {
+				fail(fmt.Errorf("-direct %q is not a domain", d))
+			}
+			s.Direct = append(s.Direct, clean)
+		}
 	}
 	s = engine.Valid(s)
 
@@ -152,10 +165,17 @@ func up(args []string) {
 		if s.Oblivious {
 			how += ", through an Oblivious DoH relay"
 		}
-		fmt.Printf("Answering DNS on %s, %s, using %s.\n", st.Listen, how, strings.Join(names, ", "))
-		if *listen != "" {
+		if len(s.Direct) > 0 {
+			how += ", leaving " + strings.Join(s.Direct, ", ") + " to the network's own DNS"
+		}
+		switch {
+		case st.Paused:
+			fmt.Println("The saved settings say to pause on this network, so the system DNS was left alone. tarzand starts when the network changes.")
+		case *listen != "":
+			fmt.Printf("Answering DNS on %s, %s, using %s.\n", st.Listen, how, strings.Join(names, ", "))
 			fmt.Println("The system DNS settings were not changed.")
-		} else {
+		default:
+			fmt.Printf("Answering DNS on %s, %s, using %s.\n", st.Listen, how, strings.Join(names, ", "))
 			fmt.Println("The system DNS now points here. Stop with Ctrl-C to put the previous settings back.")
 		}
 	}
@@ -175,7 +195,7 @@ func up(args []string) {
 			if !*quiet {
 				after := e.Status()
 				fmt.Printf("\nStopped after %d lookups.", st.Stats.Queries)
-				if *listen == "" {
+				if *listen == "" && !st.Paused {
 					fmt.Print(" The previous DNS settings are back.")
 				}
 				fmt.Println()

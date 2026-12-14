@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"net"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -201,5 +202,72 @@ func TestProbeIsAnsweredLocally(t *testing.T) {
 	}
 	if s.SawProbe("abc123.probe.tarzandns.eu") {
 		t.Fatal("probe was not forgotten after being read")
+	}
+}
+
+// plain is a DNS server on a loopback port that answers every A question
+// with addr and counts what it is asked.
+func plain(t *testing.T, addr string) (server string, asked func() []string) {
+	t.Helper()
+	pc, err := net.ListenPacket("udp4", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var mu sync.Mutex
+	var names []string
+	srv := &dns.Server{PacketConn: pc, Handler: dns.HandlerFunc(func(w dns.ResponseWriter, r *dns.Msg) {
+		mu.Lock()
+		names = append(names, r.Question[0].Name)
+		mu.Unlock()
+		m := new(dns.Msg)
+		m.SetReply(r)
+		rr, _ := dns.NewRR(fmt.Sprintf("%s 60 IN A %s", r.Question[0].Name, addr))
+		m.Answer = append(m.Answer, rr)
+		w.WriteMsg(m)
+	})}
+	go srv.ActivateAndServe()
+	t.Cleanup(func() { srv.Shutdown() })
+	return pc.LocalAddr().String(), func() []string {
+		mu.Lock()
+		defer mu.Unlock()
+		return append([]string{}, names...)
+	}
+}
+
+// Names on the direct list, and names under them, go to the network's own
+// server and nowhere else; every other name goes to the resolver set.
+func TestDirectNamesGoToTheNetwork(t *testing.T) {
+	server, asked := plain(t, "10.1.2.3")
+	s := New()
+	s.SetPool([]*Upstream{dead()}, ModePriority)
+	s.SetDirect([]string{"corp.example", "lan"}, func() []string { return []string{"127.0.0.1:1", server} })
+	defer s.Stop()
+
+	for _, name := range []string{"wiki.corp.example", "CORP.example", "printer.lan"} {
+		resp, from := s.Resolve(ask(name))
+		if resp == nil || from != "network" || len(resp.Answer) != 1 {
+			t.Fatalf("%s: answer %v from %q, want one from the network", name, resp, from)
+		}
+	}
+	if got := len(asked()); got != 3 {
+		t.Errorf("the network's server was asked %d times, want 3", got)
+	}
+	// Not under a listed name, although it ends in the same letters.
+	if resp, from := s.Resolve(ask("notcorp.example")); resp != nil || from == "network" {
+		t.Errorf("notcorp.example was answered from %q, want it left to the (dead) resolvers", from)
+	}
+	if got := len(asked()); got != 3 {
+		t.Errorf("the network's server saw a name that is not on the list: %v", asked())
+	}
+	if st := s.Snapshot(); st.Direct != 3 {
+		t.Errorf("Direct = %d, want 3", st.Direct)
+	}
+}
+
+func TestDirectWithoutNetworkServerFails(t *testing.T) {
+	s := New()
+	s.SetDirect([]string{"lan"}, func() []string { return nil })
+	if resp, from := s.Resolve(ask("printer.lan")); resp != nil || from != "failed" {
+		t.Errorf("got %v from %q, want a failure", resp, from)
 	}
 }

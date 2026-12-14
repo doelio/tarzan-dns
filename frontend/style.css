@@ -96,15 +96,20 @@ svg { display: block; }
 }
 .app[data-state="on"] .hero h1 { font-variation-settings: "ROND" 100, "opsz" 32; }
 .bar h2, .who b { font-variation-settings: "ROND" var(--round), "opsz" 32; }
+/* One line, always: a long resolver name is cut short before it wraps. */
 .via {
   margin-top: 6px;
   color: var(--dim);
   min-height: 20px;
+  max-width: 100%;
   display: flex;
   align-items: center;
-  gap: 7px;
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
+.via .flag { margin-right: 7px; }
+.via .name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.via .how { flex: none; white-space: pre; }
 
 .switch {
   --w: 44px;
@@ -141,6 +146,8 @@ svg { display: block; }
 .app[data-state="on"] .switch.big {
   box-shadow: inset 0 1px 2px rgba(0, 0, 0, .2), 0 0 44px color-mix(in srgb, var(--on) 30%, transparent);
 }
+/* Paused: still switched on, but not at work on this network. */
+.app[data-state="paused"] .switch.big { background: color-mix(in srgb, var(--on) 38%, #3a3a3e); }
 
 /* Windows draws its toggles as an outlined track with a small inset knob. */
 :root[data-os="windows"] .switch { --gap: 6px; background: transparent; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .55); }
@@ -162,7 +169,6 @@ svg { display: block; }
   -webkit-user-select: text;
 }
 .foot { display: flex; align-items: center; gap: 10px; min-height: 22px; margin-top: 10px; }
-.foot .tally { flex: 1; }
 /* The version, as quiet as the mark beside it; it opens the release notes. */
 .ver {
   flex: none; padding: 2px 0; border: 0; background: none; cursor: pointer;
@@ -184,7 +190,11 @@ svg { display: block; }
 }
 .update:hover { background: color-mix(in srgb, var(--on) 32%, transparent); }
 .update:disabled { opacity: .6; }
-.tally { text-align: center; color: var(--faint); font-size: 12px; font-variant-numeric: tabular-nums; }
+/* The count has a line to itself above the marks, so it never has to wrap. */
+.tally {
+  margin-top: 10px; text-align: center; color: var(--faint); font-size: 12px; font-variant-numeric: tabular-nums;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
 
 /* ---------- right: resolvers ---------- */
 
@@ -318,6 +328,13 @@ h3 { font-size: 12px; font-weight: 500; color: var(--dim); margin: 14px 4px 7px;
 .seg button { flex: 1; padding: 5px 0; border-radius: calc(var(--ctl-radius) - 2px); color: var(--dim); font-size: 12.5px; }
 .seg button[aria-pressed="true"] { background: rgba(255, 255, 255, .17); color: var(--text); font-weight: 500; box-shadow: 0 1px 2px rgba(0, 0, 0, .3); }
 .menu-action { width: 100%; padding: 7px 0; border-radius: var(--ctl-radius); background: rgba(255, 255, 255, .09); font-size: 12.5px; }
+.menu-action + .menu-action { margin-top: 6px; }
+.menu-links { margin: 0 -4px 10px; padding-top: 6px; border-top: 1px solid var(--hair); }
+.menu-link { display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px 6px; border-radius: var(--ctl-radius); font-size: 13px; text-align: left; }
+.menu-link:hover { background: rgba(255, 255, 255, .08); }
+.menu-link span { flex: 1; }
+.menu-link i { font-style: normal; color: var(--dim); font-variant-numeric: tabular-nums; }
+.menu-link svg { width: 6px; height: 11px; fill: none; stroke: var(--faint); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .menu-action:hover { background: rgba(255, 255, 255, .15); }
 .menu-action:disabled { color: var(--dim); }
 
@@ -333,6 +350,23 @@ h3 { font-size: 12px; font-weight: 500; color: var(--dim); margin: 14px 4px 7px;
 .detail .mark { background: none !important; box-shadow: none !important; color: var(--on); }
 .note { color: var(--dim); font-size: 12px; margin: 10px 4px 0; line-height: 1.45; user-select: text; -webkit-user-select: text; }
 .note.warn { color: var(--warn); }
+
+/* ---------- exceptions and networks ---------- */
+
+.field {
+  flex: 1; min-width: 0; padding: 6px 0; border: 0; background: none;
+  font: inherit; font-size: 13.5px; font-weight: 500; color: var(--text);
+  user-select: text; -webkit-user-select: text; cursor: text;
+}
+.field::placeholder { color: var(--faint); font-weight: 400; }
+.field:focus-visible { outline: none; }
+.row:has(.field:focus-visible) { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--on) 70%, transparent); border-radius: var(--radius); }
+.textbtn { flex: none; padding: 6px 10px; border-radius: var(--ctl-radius); color: var(--on); font-size: 13.5px; }
+.textbtn:hover { background: rgba(255, 255, 255, .07); }
+.textbtn:disabled { color: var(--faint); background: none; }
+.info svg path { stroke-linejoin: round; }
+.label b.dim { color: var(--dim); font-weight: 400; }
+.detail h3 { margin: 18px 4px -7px; }
 .link { color: var(--on); }
 
 @media (prefers-reduced-motion: reduce) {

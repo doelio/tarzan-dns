@@ -81,16 +81,23 @@ type adapter struct {
 	V4    string // static servers, comma-separated; empty = automatic
 	V6    string
 	Cur   string // servers currently in effect
+	DHCP  string // servers the network offers, whatever is set
+	// For telling which network this is.
+	Wifi    bool
+	Metric  uint32
+	Gateway []byte // IPv4 address of the router, if it has one
 }
 
-func nameServer(family, guid string) string {
+func nameServer(family, guid string) string { return interfaceValue(family, guid, "NameServer") }
+
+func interfaceValue(family, guid, value string) string {
 	k, err := registry.OpenKey(registry.LOCAL_MACHINE,
 		`SYSTEM\CurrentControlSet\Services\`+family+`\Parameters\Interfaces\`+guid, registry.QUERY_VALUE)
 	if err != nil {
 		return ""
 	}
 	defer k.Close()
-	v, _, _ := k.GetStringValue("NameServer")
+	v, _, _ := k.GetStringValue(value)
 	return v
 }
 
@@ -130,11 +137,21 @@ func adapters() ([]adapter, error) {
 			}
 		}
 		guid := windows.BytePtrToString(aa.AdapterName)
+		var gateway []byte
+		for g := aa.FirstGatewayAddress; g != nil && gateway == nil; g = g.Next {
+			if ip := g.Address.IP(); ip != nil && ip.To4() != nil {
+				gateway = ip.To4()
+			}
+		}
 		list = append(list, adapter{
-			Index: int(index),
-			V4:    nameServer("Tcpip", guid),
-			V6:    nameServer("Tcpip6", guid),
-			Cur:   strings.Join(cur, ","),
+			Index:   int(index),
+			V4:      nameServer("Tcpip", guid),
+			V6:      nameServer("Tcpip6", guid),
+			Cur:     strings.Join(cur, ","),
+			DHCP:    interfaceValue("Tcpip", guid, "DhcpNameServer"),
+			Wifi:    aa.IfType == windows.IF_TYPE_IEEE80211,
+			Metric:  aa.Ipv4Metric,
+			Gateway: gateway,
 		})
 	}
 	if len(list) == 0 {

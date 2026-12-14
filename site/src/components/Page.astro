@@ -9,6 +9,7 @@ import { flags, euStars } from "../flags";
 import { downloads, version, repo } from "../config";
 import { meta, events } from "../resolvers";
 import { guides } from "../guides";
+import { features } from "../features";
 import { strings, langs, href, type Lang } from "../i18n";
 import Paint from "./Paint.astro";
 import Reaper from "./Reaper.astro";
@@ -238,6 +239,9 @@ const rows = providers.map((p) => {
       <section class="wrap">
         <h2>{t("how.title")}</h2>
         <Cards t={t} />
+        <p class="fine left guides">
+          {features.map((f) => <a href={href(lang) + f.slug}>{t(`${f.id}.link`)}</a>)}
+        </p>
       </section>
 
       <section class="wrap" id="resolvers">
@@ -302,6 +306,7 @@ const rows = providers.map((p) => {
             <b>{t("foot.app")}</b>
             <a href={href(lang) + "#download"}>{t("foot.download")}</a>
             <a href={href(lang) + "#resolvers"}>{t("foot.resolvers")}</a>
+            {features.map((f) => <a href={href(lang) + f.slug}>{t(`${f.id}.short`)}</a>)}
             <a href={href(lang) + "privacy/"}>{t("privacy.title")}</a>
             <a class="src" href={repo} rel="noopener">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d={siGithub.path} /></svg>

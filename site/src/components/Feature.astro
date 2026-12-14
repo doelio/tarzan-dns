@@ -1,0 +1,106 @@
+---
+// A page about one setting of the app: what it is for, where to find it, and
+// what to expect. The text is in the string tables under "ex." (exceptions)
+// and "nw." (networks); the address is the same in every language.
+import Page from "./Page.astro";
+import Paint from "./Paint.astro";
+import FeatureScene from "./FeatureScene.astro";
+import { strings, href, type Lang } from "../i18n";
+import { features } from "../features";
+
+const lang = Astro.props.lang as Lang;
+const feature = features.find((f) => f.id === Astro.props.id)!;
+const other = features.find((f) => f.id !== feature.id)!;
+const t = strings(lang);
+const f = (key: string) => t(`${feature.id}.${key}`);
+const home = href(lang);
+// `code` in a string is set as code.
+const rich = (s: string) => s.split("`").map((part, i) => (i % 2 ? { code: part } : { text: part }));
+const count = (key: string) => { let n = 0; while (f(`${key}.${n + 1}`) !== `${feature.id}.${key}.${n + 1}`) n++; return n; };
+const steps = Array.from({ length: count("step") }, (_, i) => f(`step.${i + 1}`));
+const facts = Array.from({ length: count("fact") }, (_, i) => ({ title: f(`fact.${i + 1}.t`), text: f(`fact.${i + 1}`) }));
+const labels = Array.from({ length: count("label") }, (_, i) => f(`label.${i + 1}`));
+---
+
+<Page lang={lang} path={feature.slug} title={f("title") + " · tarzanDNS"} description={f("desc")}>
+  <section class="wrap top">
+    <div class="say">
+      <h1>{f("h1")}</h1>
+      <p class="deck">{f("deck")}</p>
+    </div>
+    <div class="art">
+      <Paint />
+      <FeatureScene id={feature.id} alt={f("alt")} labels={labels} />
+    </div>
+  </section>
+
+  <section class="wrap tight">
+    <h2>{t("feat.setup")}</h2>
+    <ol class="steps">
+      {steps.map((s) => <li>{rich(s).map((p) => (p.code ? <code>{p.code}</code> : p.text))}</li>)}
+    </ol>
+    {feature.examples && (
+      <p class="examples">{t("feat.examples")} {feature.examples.map((e) => <code>{e}</code>)}</p>
+    )}
+  </section>
+
+  <section class="wrap tight">
+    <h2>{t("feat.know")}</h2>
+    <div class="facts">
+      {facts.map((x) => (
+        <div class="panel fact">
+          <h3>{x.title}</h3>
+          <p>{rich(x.text).map((p) => (p.code ? <code>{p.code}</code> : p.text))}</p>
+        </div>
+      ))}
+    </div>
+    <p class="fine left">{f("cf")}</p>
+    {feature.command && (
+      <div class="cli">
+        <p>{t("feat.cli")}</p>
+        <div class="cmd"><code>{feature.command}</code></div>
+      </div>
+    )}
+
+    <div class="pitch">
+      <div>
+        <h3>{t(`${other.id}.h1`)}</h3>
+        <p>{t(`${other.id}.tease`)}</p>
+      </div>
+      <a class="file" href={home + other.slug}><span>{t("feat.read")}</span></a>
+    </div>
+    <p class="fine left get"><a href={home + "#download"}>{t("feat.get")}</a></p>
+  </section>
+</Page>
+
+<style>
+  .top { margin-top: 56px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 380px); gap: 56px; align-items: center; }
+  h1 { font-size: clamp(34px, 5vw, 58px); line-height: 1.04; letter-spacing: -.03em; margin: 0 0 20px; max-width: none; }
+  .deck { font-size: clamp(17px, 1.7vw, 19px); margin: 0; color: var(--dim); max-width: 54ch; }
+  main > section.tight { margin-top: 72px; }
+  h2 { margin-bottom: 18px; }
+  code { font: 14px/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace; padding: 2px 7px; border-radius: 7px; background: var(--well); }
+  .steps { margin: 0; padding-left: 1.3em; max-width: 62ch; font-size: 17px; }
+  .steps li + li { margin-top: 8px; }
+  .examples { margin: 18px 0 0; color: var(--dim); display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+  .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .fact { padding: 16px 18px 18px; }
+  .fact h3 { margin: 0; font-size: 17px; font-weight: 650; font-variation-settings: "ROND" 100; }
+  .fact p { margin: 6px 0 0; font-size: 15.5px; color: var(--dim); }
+  .cli { margin-top: 26px; max-width: 560px; }
+  .cli p { margin: 0 0 8px; color: var(--dim); }
+  .cli .cmd code { padding: 0; background: none; }
+  .pitch { margin-top: 40px; padding: 24px 26px; border-radius: 18px; background: var(--forest); color: #fff; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 32px; }
+  .pitch h3 { font-size: 22px; font-weight: 700; color: #fff; margin: 0 0 4px; font-variation-settings: "ROND" 100, "opsz" 24; }
+  .pitch p { margin: 0; max-width: 54ch; color: #cfe3d6; }
+  .pitch .file { background: #fff; color: #0c1a12; border-radius: 99px; padding: 12px 20px; }
+  .get a:hover { color: var(--ink); }
+  @media (max-width: 900px) {
+    .top { grid-template-columns: 1fr; gap: 28px; margin-top: 36px; }
+    .art { max-width: 340px; width: 100%; margin-inline: auto; }
+    .facts { grid-template-columns: 1fr; gap: 12px; }
+  }
+  @media (prefers-color-scheme: dark) {
+    .pitch { background: #14362a; box-shadow: inset 0 0 0 1px rgba(127, 217, 155, .18); }
+  }
+</style>

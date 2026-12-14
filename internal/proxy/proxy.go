@@ -67,9 +67,11 @@ type UpstreamStats struct {
 }
 
 type Stats struct {
-	Queries   uint64          `json:"queries"`
-	CacheHits uint64          `json:"cacheHits"`
-	Failures  uint64          `json:"failures"`
+	Queries   uint64 `json:"queries"`
+	CacheHits uint64 `json:"cacheHits"`
+	Failures  uint64 `json:"failures"`
+	// Direct counts the lookups left to the network's own DNS server.
+	Direct    uint64          `json:"direct"`
 	Upstreams []UpstreamStats `json:"upstreams"`
 	// Active is the key of the resolver that answered most recently.
 	Active string `json:"active"`
@@ -86,6 +88,11 @@ type Server struct {
 	upstreams []*Upstream
 	mode      string
 	secret    [16]byte // keys the split of sites over resolvers in ModeSpread
+	// Lookups for the names in direct, and for anything under them, are not
+	// encrypted or sent to the resolvers: they go to the DNS servers that
+	// network returns, the ones the computer would use without tarzanDNS.
+	direct  []string
+	network func() []string
 
 	udp, tcp     *dns.Server
 	extra        []*dns.Server // IPv6 loopback listeners, where available
@@ -100,6 +107,7 @@ type Server struct {
 	queries   uint64
 	cacheHits uint64
 	failures  uint64
+	directs   uint64
 	active    string
 }
 
@@ -161,6 +169,76 @@ func (s *Server) SetPool(ups []*Upstream, mode string) {
 	for _, u := range ups {
 		go u.warm()
 	}
+}
+
+// SetDirect names the domains whose lookups skip the resolver set and go, as
+// plain DNS, to the servers that network returns. The names are lower case
+// without a trailing dot, as engine.Valid leaves them. Safe to call while
+// serving.
+func (s *Server) SetDirect(domains []string, network func() []string) {
+	s.mu.Lock()
+	s.direct, s.network = append([]string{}, domains...), network
+	s.mu.Unlock()
+}
+
+// isDirect reports whether name is one of the direct domains or under one.
+func (s *Server) isDirect(name string) bool {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	if len(s.direct) == 0 {
+		return false
+	}
+	name = strings.ToLower(strings.TrimSuffix(name, "."))
+	for _, d := range s.direct {
+		if name == d || strings.HasSuffix(name, "."+d) {
+			return true
+		}
+	}
+	return false
+}
+
+// resolveDirect passes the query on as it came to the network's own DNS
+// servers, in turn, and returns the first answer. Nothing is cached: the
+// answer belongs to the network the computer is on at that moment.
+func (s *Server) resolveDirect(r *dns.Msg) (*dns.Msg, string) {
+	s.mu.RLock()
+	network := s.network
+	s.mu.RUnlock()
+	var servers []string
+	if network != nil {
+		servers = network()
+	}
+	var resp *dns.Msg
+	for i, server := range servers {
+		if i == 3 {
+			break
+		}
+		addr := server
+		if _, _, err := net.SplitHostPort(addr); err != nil {
+			addr = net.JoinHostPort(addr, "53")
+		}
+		c := &dns.Client{Timeout: attemptLimit}
+		m, _, err := c.Exchange(r.Copy(), addr)
+		if err == nil && m != nil && m.Truncated {
+			c.Net = "tcp"
+			m, _, err = c.Exchange(r.Copy(), addr)
+		}
+		if err == nil && m != nil {
+			resp = m
+			break
+		}
+	}
+	s.smu.Lock()
+	s.queries++
+	s.directs++
+	if resp == nil {
+		s.failures++
+	}
+	s.smu.Unlock()
+	if resp == nil {
+		return nil, "failed"
+	}
+	return resp, "network"
 }
 
 // warm settles which protocol the resolver is used over: the preferred one,
@@ -364,6 +442,9 @@ func (s *Server) Resolve(r *dns.Msg) (*dns.Msg, string) {
 		m := new(dns.Msg)
 		m.SetRcode(r, dns.RcodeNameError)
 		return m, ""
+	}
+	if len(r.Question) == 1 && s.isDirect(r.Question[0].Name) {
+		return s.resolveDirect(r)
 	}
 	key := cacheKey(r)
 	if m := s.cacheGet(key); m != nil {
@@ -635,7 +716,7 @@ func (s *Server) cachePut(key string, m *dns.Msg) {
 
 func (s *Server) Snapshot() Stats {
 	s.smu.Lock()
-	st := Stats{Queries: s.queries, CacheHits: s.cacheHits, Failures: s.failures, Active: s.active}
+	st := Stats{Queries: s.queries, CacheHits: s.cacheHits, Failures: s.failures, Direct: s.directs, Active: s.active}
 	s.smu.Unlock()
 	s.mu.RLock()
 	ups := append([]*Upstream{}, s.upstreams...)

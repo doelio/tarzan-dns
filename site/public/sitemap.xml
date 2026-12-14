@@ -270,4 +270,94 @@
     <xhtml:link rel="alternate" hreflang="de" href="https://tarzandns.eu/de/quad9-opendns-france/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://tarzandns.eu/quad9-opendns-france/"/>
   </url>
+  <url>
+    <loc>https://tarzandns.eu/exceptions/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tarzandns.eu/exceptions/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://tarzandns.eu/fr/exceptions/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://tarzandns.eu/es/exceptions/"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://tarzandns.eu/nl/exceptions/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://tarzandns.eu/de/exceptions/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tarzandns.eu/exceptions/"/>
+  </url>
+  <url>
+    <loc>https://tarzandns.eu/fr/exceptions/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tarzandns.eu/exceptions/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://tarzandns.eu/fr/exceptions/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://tarzandns.eu/es/exceptions/"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://tarzandns.eu/nl/exceptions/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://tarzandns.eu/de/exceptions/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tarzandns.eu/exceptions/"/>
+  </url>
+  <url>
+    <loc>https://tarzandns.eu/es/exceptions/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tarzandns.eu/exceptions/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://tarzandns.eu/fr/exceptions/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://tarzandns.eu/es/exceptions/"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://tarzandns.eu/nl/exceptions/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://tarzandns.eu/de/exceptions/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tarzandns.eu/exceptions/"/>
+  </url>
+  <url>
+    <loc>https://tarzandns.eu/nl/exceptions/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tarzandns.eu/exceptions/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://tarzandns.eu/fr/exceptions/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://tarzandns.eu/es/exceptions/"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://tarzandns.eu/nl/exceptions/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://tarzandns.eu/de/exceptions/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tarzandns.eu/exceptions/"/>
+  </url>
+  <url>
+    <loc>https://tarzandns.eu/de/exceptions/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tarzandns.eu/exceptions/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://tarzandns.eu/fr/exceptions/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://tarzandns.eu/es/exceptions/"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://tarzandns.eu/nl/exceptions/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://tarzandns.eu/de/exceptions/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tarzandns.eu/exceptions/"/>
+  </url>
+  <url>
+    <loc>https://tarzandns.eu/networks/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tarzandns.eu/networks/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://tarzandns.eu/fr/networks/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://tarzandns.eu/es/networks/"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://tarzandns.eu/nl/networks/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://tarzandns.eu/de/networks/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tarzandns.eu/networks/"/>
+  </url>
+  <url>
+    <loc>https://tarzandns.eu/fr/networks/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tarzandns.eu/networks/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://tarzandns.eu/fr/networks/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://tarzandns.eu/es/networks/"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://tarzandns.eu/nl/networks/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://tarzandns.eu/de/networks/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tarzandns.eu/networks/"/>
+  </url>
+  <url>
+    <loc>https://tarzandns.eu/es/networks/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tarzandns.eu/networks/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://tarzandns.eu/fr/networks/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://tarzandns.eu/es/networks/"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://tarzandns.eu/nl/networks/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://tarzandns.eu/de/networks/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tarzandns.eu/networks/"/>
+  </url>
+  <url>
+    <loc>https://tarzandns.eu/nl/networks/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tarzandns.eu/networks/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://tarzandns.eu/fr/networks/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://tarzandns.eu/es/networks/"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://tarzandns.eu/nl/networks/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://tarzandns.eu/de/networks/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tarzandns.eu/networks/"/>
+  </url>
+  <url>
+    <loc>https://tarzandns.eu/de/networks/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tarzandns.eu/networks/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://tarzandns.eu/fr/networks/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://tarzandns.eu/es/networks/"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://tarzandns.eu/nl/networks/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://tarzandns.eu/de/networks/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tarzandns.eu/networks/"/>
+  </url>
 </urlset>

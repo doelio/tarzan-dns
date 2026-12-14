@@ -19,13 +19,13 @@
       </div>
       <p class="notice" id="notice" hidden></p>
       <button class="update" id="update" type="button" hidden></button>
+      <p class="tally" id="tally" hidden></p>
       <footer class="foot">
         <svg class="etch" viewBox="212 212 600 600" aria-hidden="true">
           <g fill="none" stroke="currentColor" stroke-width="88" stroke-linecap="round"><path d="M286 338Q512 282 738 338"/><path d="M512 316C512 470 462 566 498 748"/></g>
           <path fill="currentColor" d="M540 486C580 398 688 380 762 432 736 528 626 556 540 486ZM454 626C400 560 302 566 254 630 298 706 400 712 454 626Z"/>
         </svg>
         <button class="ver" id="ver" type="button" hidden></button>
-        <p class="tally" id="tally" hidden></p>
         <svg class="eu" id="eu" viewBox="0 0 24 24" role="img"><g fill="currentColor" id="eu-stars"></g></svg>
       </footer>
     </aside>
@@ -63,7 +63,12 @@
           </div>
           <p data-t="opt.language">Language</p>
           <div class="seg" id="langs"></div>
+          <div class="menu-links">
+            <button type="button" class="menu-link" id="open-direct"><span data-t="direct.title">Exceptions</span><i id="direct-count"></i><svg viewBox="0 0 8 14" aria-hidden="true"><path d="m1.5 1.5 5 5.5-5 5.5"/></svg></button>
+            <button type="button" class="menu-link" id="open-networks"><span data-t="net.title">Networks</span><i id="net-count"></i><svg viewBox="0 0 8 14" aria-hidden="true"><path d="m1.5 1.5 5 5.5-5 5.5"/></svg></button>
+          </div>
           <button type="button" class="menu-action" id="probe">Test speeds</button>
+          <button type="button" class="menu-action" id="check">Check for updates</button>
         </div>
       </section>
 

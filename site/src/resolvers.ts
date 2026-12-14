@@ -23,6 +23,14 @@ export const meta: Record<string, Meta> = {
   dns4eu: { operator: "Whalebone", type: "company", servers: "eu", logs: "anon", orders: "eu", ordered: true, source: "https://www.joindns4.eu/about" },
   nksc: { operator: "NKSC, KTU DOMREG", type: "state", servers: "lt", logs: "unstated", orders: "lt", ordered: true, source: "https://en.ktu.edu/news/lithuanian-national-cyber-security-centre-launched-a-new-fraud-protection-tool/" },
   certlv: { operator: "CERT.LV, NIC.LV", type: "state", servers: "lv", logs: "cert", orders: "lv", ordered: true, source: "https://dnsmuris.lv/" },
+  uncensoreddns: { operator: "Thomas Steen Rasmussen", type: "individual", servers: "dk", logs: "none", orders: "none", source: "https://blog.uncensoreddns.org/dns-servers/" },
+  cznic: { operator: "CZ.NIC", type: "nonprofit", servers: "cz", logs: "anon", orders: "none", source: "https://www.nic.cz/odvr/" },
+  restena: { operator: "Fondation Restena", type: "nonprofit", servers: "lu", logs: "minimum", orders: "none", source: "https://www.restena.lu/en/service/public-dns-resolver" },
+  dns4all: { operator: "SIDN", type: "nonprofit", servers: "anycast", logs: "none", orders: "sanctions", ordered: true, source: "https://dns4all.eu/" },
+  fdn: { operator: "French Data Network", type: "nonprofit", servers: "fr", logs: "none", orders: "none", source: "https://www.fdn.fr/actions/dns/" },
+  aquilenet: { operator: "Aquilenet", type: "nonprofit", servers: "fr", logs: "none", orders: "none", source: "https://dns.aquilenet.fr/" },
+  lacontrevoie: { operator: "La Contre-Voie", type: "nonprofit", servers: "de", logs: "conn14", orders: "none", source: "https://lacontrevoie.fr/en/services/doh/" },
+  dismail: { operator: "Stefan Sieg", type: "individual", servers: "de", logs: "errors3", orders: "none", source: "https://dismail.de/info.html" },
 };
 
 export const events = [

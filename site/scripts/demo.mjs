@@ -18,10 +18,15 @@ writeFileSync(out + "/mock.js", `// Stand-in for the app's Go backend.
   if (lang) { try { localStorage.setItem("tz.lang", lang); } catch (_) {} }
   const cat = ${catalog.trim()};
   const obl = ${oblivious.trim()};
-  const ms = { dnssb: 24, ffmuc: 31, ledns: 20, dnsforge: 28, adguard: 21, dnsbunker: 23, appliedprivacy: 38, digitalcourage: 30, dns4eu: 19, nksc: 48, certlv: 50 };
+  const speed = { dnssb: 24, ffmuc: 31, ledns: 20, dnsforge: 28, adguard: 21, dnsbunker: 23, appliedprivacy: 38, digitalcourage: 30, dns4eu: 19, nksc: 48, certlv: 50, uncensoreddns: 33, cznic: 36, restena: 24, dns4all: 21, fdn: 22, aquilenet: 31, lacontrevoie: 32, dismail: 30 };
+  const ms = new Proxy(speed, { get: (o, k) => o[k] || 30 }); // any resolver added since gets a plain figure
   const p = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "";
   const os = /win/i.test(p) ? "windows" : /linux|x11/i.test(p) && !/android/i.test(navigator.userAgent) ? "linux" : "darwin";
-  let settings = { selection: ["dnssb:unfiltered", "ffmuc:unfiltered", "ledns:unfiltered"], mode: "priority", protocol: "auto" };
+  let settings = { selection: ["dnssb:unfiltered", "ffmuc:unfiltered", "ledns:unfiltered"], mode: "priority", protocol: "auto", direct: [], pause: { wifi: false, wired: false, networks: [] } };
+  // The network the stand-in computer is on. Pausing on it works like the real thing.
+  const net = { kind: "wifi", id: "02:00:00:00:00:01", name: "" };
+  const saved = () => settings.pause.networks.find((n) => n.id === net.id);
+  const paused = () => on && (settings.pause.wifi || !!saved());
   let on = true, queries = 1284, hits = 526;
   const wait = (t) => new Promise((r) => setTimeout(r, t));
   const find = (key) => {
@@ -30,6 +35,10 @@ writeFileSync(out + "/mock.js", `// Stand-in for the app's Go backend.
     return prov && { prov, variant: prov.variants.find((v) => v.id === vid) || prov.variants[0] };
   };
   const status = () => {
+    const up = on && !paused();
+    return Object.assign(running(up), { paused: paused(), pausedOn: (saved() || {}).name || "", pausedKind: net.kind });
+  };
+  const running = (on) => {
     const ups = on && settings.oblivious ? obl.targets.map((x, i) => ({ key: "oblivious:" + x.id, label: x.name, served: i ? 0 : queries - hits, ms: 92 + 9 * i, proto: "ODoH", healthy: true, error: "" }))
       : on ? settings.selection.map(find).filter(Boolean).map(({ prov, variant }, i) => {
       const can = { DoH: !!variant.doh, DoT: !!variant.dotHost, DoQ: !!variant.doq };
@@ -61,6 +70,8 @@ writeFileSync(out + "/mock.js", `// Stand-in for the app's Go backend.
     OpenURL: async (url) => { window.open(url, "_blank", "noopener"); },
     OpenReleases: async () => { window.open("https://github.com/doelio/tarzan-dns/releases", "_blank", "noopener"); },
     SetLanguage: async () => {},
+    GetNetwork: async () => net,
+    CheckUpdate: async () => { await wait(700); return ""; },
     InstallUpdate: async () => {},
     ShowWindow: async () => {},
   } } };

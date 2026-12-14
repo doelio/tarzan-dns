@@ -14,6 +14,7 @@ import (
 	"tarzandns/internal/catalog"
 	"tarzandns/internal/engine"
 	"tarzandns/internal/proxy"
+	"tarzandns/internal/sysdns"
 	"tarzandns/internal/update"
 )
 
@@ -25,11 +26,17 @@ type Settings = engine.Settings
 type ProbeResult = engine.ProbeResult
 
 type Status struct {
-	Connected bool   `json:"connected"`
-	Listen    string `json:"listen"`
-	Warning   string `json:"warning"`
-	Since     int64  `json:"since"` // unix seconds
-	Recovered bool   `json:"recovered"`
+	Connected bool `json:"connected"`
+	// Paused: switched on, but standing aside on this network. PausedOn is
+	// the network's saved name (it may be empty) and PausedKind "wifi" or
+	// "wired".
+	Paused     bool   `json:"paused"`
+	PausedOn   string `json:"pausedOn"`
+	PausedKind string `json:"pausedKind"`
+	Listen     string `json:"listen"`
+	Warning    string `json:"warning"`
+	Since      int64  `json:"since"` // unix seconds
+	Recovered  bool   `json:"recovered"`
 	// Replaced names previous DNS servers that no longer answered when the
 	// settings were put back, so the system was left on automatic instead.
 	Replaced string `json:"replaced"`
@@ -99,6 +106,24 @@ func (a *App) watchUpdates() {
 	}
 }
 
+// CheckUpdate looks for a newer build now, for the button in the options. It
+// returns the newer version, or an empty string when this one is the latest.
+func (a *App) CheckUpdate() (string, error) {
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	defer cancel()
+	v, art, err := update.Check(ctx, update.ManifestURL, version)
+	if err != nil {
+		return "", errors.New("E_UPDATE_CHECK")
+	}
+	if art == nil {
+		v = ""
+	}
+	a.mu.Lock()
+	a.update = v
+	a.mu.Unlock()
+	return v, nil
+}
+
 // InstallUpdate downloads the newer build, checks its signature, swaps it in
 // and restarts. If the swap is not possible it opens the download page.
 func (a *App) InstallUpdate() error {
@@ -126,7 +151,8 @@ func (a *App) InstallUpdate() error {
 	if err != nil {
 		return err
 	}
-	wasConnected := a.GetStatus().Connected
+	st := a.GetStatus()
+	wasConnected := st.Connected || st.Paused
 	relaunch, err := update.Install(file)
 	if errors.Is(err, update.ErrManual) {
 		return manual()
@@ -204,11 +230,22 @@ func (a *App) GetStatus() Status {
 		OS: runtime.GOOS, Version: version, Update: a.update,
 		Connected: e.Connected, Listen: e.Listen, Warning: e.Warning,
 		Recovered: e.Recovered, Replaced: e.Replaced, Stats: e.Stats,
+		Paused: e.Paused, PausedOn: e.Network.Name, PausedKind: e.Network.Kind,
 	}
 	if e.Connected {
 		st.Since = e.Since.Unix()
 	}
 	return st
+}
+
+// GetNetwork tells the window which network the computer is on, so it can
+// offer to pause there.
+func (a *App) GetNetwork() sysdns.Network {
+	n := sysdns.CurrentNetwork()
+	if n.Kind == sysdns.KindWifi {
+		n.Name = sysdns.WifiName()
+	}
+	return n
 }
 
 // Probe measures every resolver in the catalog over each protocol it offers.

@@ -283,5 +283,175 @@
         "bootstrap": ["91.198.156.20", "2001:678:84::"]
       }
     ]
+  },
+  {
+    "id": "uncensoreddns",
+    "name": "UncensoredDNS",
+    "country": "Denmark",
+    "cc": "DK",
+    "website": "https://blog.uncensoreddns.org/dns-servers/",
+    "logging": "States nothing is logged. The anycast variant has one node in the US; unicast is in Denmark.",
+    "variants": [
+      {
+        "id": "unicast",
+        "name": "Unicast",
+        "filters": [],
+        "doh": "https://unicast.uncensoreddns.org/dns-query",
+        "dotHost": "unicast.uncensoreddns.org",
+        "bootstrap": ["89.233.43.71", "2a01:3a0:53:53::"]
+      },
+      {
+        "id": "anycast",
+        "name": "Anycast",
+        "filters": [],
+        "doh": "https://anycast.uncensoreddns.org/dns-query",
+        "dotHost": "anycast.uncensoreddns.org",
+        "bootstrap": ["91.239.100.100", "2001:67c:28a4::"]
+      }
+    ]
+  },
+  {
+    "id": "cznic",
+    "name": "CZ.NIC ODVR",
+    "country": "Czechia",
+    "cc": "CZ",
+    "website": "https://www.nic.cz/odvr/",
+    "logging": "Client IPs kept a few minutes at most; sampled traffic stored with anonymised IPs for research.",
+    "variants": [
+      {
+        "id": "unfiltered",
+        "name": "Unfiltered",
+        "filters": [],
+        "doh": "https://odvr.nic.cz/dns-query",
+        "dotHost": "odvr.nic.cz",
+        "bootstrap": ["193.17.47.1", "185.43.135.1", "2001:148f:ffff::1", "2001:148f:fffe::1"]
+      }
+    ]
+  },
+  {
+    "id": "restena",
+    "name": "Restena",
+    "country": "Luxembourg",
+    "cc": "LU",
+    "website": "https://www.restena.lu/en/service/public-dns-resolver",
+    "logging": "States data is limited to the technical minimum, not shared or monetised. Encrypted DNS only.",
+    "variants": [
+      {
+        "id": "unfiltered",
+        "name": "Unfiltered",
+        "filters": [],
+        "doh": "https://dnspub.restena.lu/dns-query",
+        "dotHost": "dnspub.restena.lu",
+        "bootstrap": ["158.64.1.29", "2001:a18:1::29"]
+      }
+    ]
+  },
+  {
+    "id": "dns4all",
+    "name": "DNS4ALL",
+    "country": "Netherlands",
+    "cc": "NL",
+    "website": "https://dns4all.eu/",
+    "logging": "States no IP addresses or query details are retained.",
+    "caveat": "Blocks domains of organisations under EU sanctions.",
+    "caveatShort": "EU sanctions blocks apply",
+    "variants": [
+      {
+        "id": "default",
+        "name": "Default",
+        "filters": [],
+        "doh": "https://doh.dns4all.eu/dns-query",
+        "dotHost": "dot.dns4all.eu",
+        "doq": "doq.dns4all.eu:853",
+        "bootstrap": ["194.0.5.3", "2001:678:8::3"]
+      }
+    ]
+  },
+  {
+    "id": "fdn",
+    "name": "FDN",
+    "country": "France",
+    "cc": "FR",
+    "website": "https://www.fdn.fr/actions/dns/",
+    "logging": "States no logs of DNS queries are kept. Rate-limited.",
+    "variants": [
+      {
+        "id": "ns0",
+        "name": "ns0",
+        "filters": [],
+        "doh": "https://ns0.fdn.fr/dns-query",
+        "dotHost": "ns0.fdn.fr",
+        "bootstrap": ["80.67.169.12", "2001:910:800::12"]
+      },
+      {
+        "id": "ns1",
+        "name": "ns1",
+        "filters": [],
+        "doh": "https://ns1.fdn.fr/dns-query",
+        "dotHost": "ns1.fdn.fr",
+        "bootstrap": ["80.67.169.40", "2001:910:800::40"]
+      }
+    ]
+  },
+  {
+    "id": "aquilenet",
+    "name": "Aquilenet",
+    "country": "France",
+    "cc": "FR",
+    "website": "https://dns.aquilenet.fr/",
+    "logging": "States no logs and no censorship.",
+    "variants": [
+      {
+        "id": "unfiltered",
+        "name": "Unfiltered",
+        "filters": [],
+        "doh": "https://dns.aquilenet.fr/dns-query",
+        "dotHost": "dns.aquilenet.fr",
+        "bootstrap": ["45.67.81.23", "2a0c:e300::1337"]
+      }
+    ]
+  },
+  {
+    "id": "lacontrevoie",
+    "name": "La Contre-Voie",
+    "country": "France",
+    "cc": "FR",
+    "website": "https://lacontrevoie.fr/en/services/doh/",
+    "logging": "Lookups not stored; connection logs deleted after 14 days. DNS over HTTPS only.",
+    "variants": [
+      {
+        "id": "unfiltered",
+        "name": "Unfiltered",
+        "filters": [],
+        "doh": "https://doh.lacontrevoie.fr/dns-query",
+        "bootstrap": ["178.105.16.6", "2a01:4f8:c015:dd0d::1"]
+      }
+    ]
+  },
+  {
+    "id": "dismail",
+    "name": "dismail.de",
+    "country": "Germany",
+    "cc": "DE",
+    "website": "https://dismail.de/info.html",
+    "logging": "No routine query logging; error and abuse events with IP kept three days.",
+    "variants": [
+      {
+        "id": "fdns1",
+        "name": "fdns1",
+        "filters": ["ads", "trackers", "malware"],
+        "doh": "https://fdns1.dismail.de/dns-query",
+        "dotHost": "fdns1.dismail.de",
+        "bootstrap": ["116.203.32.217", "2a01:4f8:1c1b:44aa::32:217", "2a01:4f8:1c1b:44aa::1"]
+      },
+      {
+        "id": "fdns2",
+        "name": "fdns2",
+        "filters": ["ads", "trackers", "malware"],
+        "doh": "https://fdns2.dismail.de/dns-query",
+        "dotHost": "fdns2.dismail.de",
+        "bootstrap": ["159.69.114.157", "2a01:4f8:c17:739a::2"]
+      }
+    ]
   }
 ]

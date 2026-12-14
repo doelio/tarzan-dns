@@ -19,6 +19,7 @@ import (
 	"time"
 
 	"github.com/miekg/dns"
+	"golang.org/x/net/idna"
 
 	"tarzandns/internal/catalog"
 	"tarzandns/internal/proxy"
@@ -36,7 +37,93 @@ type Settings struct {
 	// Oblivious sends every lookup through an Oblivious DoH relay to the
 	// resolvers behind it, in place of Selection.
 	Oblivious bool `json:"oblivious,omitempty"`
+	// Direct lists domains that are left alone: lookups for them, and for
+	// anything under them, go to the network's own DNS server as they did
+	// before, not to the resolvers.
+	Direct []string `json:"direct"`
+	// Pause says on which networks tarzanDNS steps aside.
+	Pause Pause `json:"pause"`
 }
+
+// Pause names the networks on which the system resolver is given back for as
+// long as the computer is on them.
+type Pause struct {
+	Wifi     bool           `json:"wifi"`  // every Wi-Fi network
+	Wired    bool           `json:"wired"` // every wired network
+	Networks []SavedNetwork `json:"networks"`
+}
+
+// SavedNetwork is one network to pause on. ID is its router's hardware
+// address, as in sysdns.Network; Name is whatever the user calls it.
+type SavedNetwork struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+	Kind string `json:"kind"`
+}
+
+const (
+	maxDirect   = 200
+	maxNetworks = 50
+)
+
+// CleanDomain puts a domain the user typed in the form lookups are compared
+// with: lower case, ASCII, no dots at the ends. It also takes a web address
+// or a "*.example.com" pattern. The second value is false if no domain is
+// left.
+func CleanDomain(in string) (string, bool) {
+	d := strings.ToLower(strings.TrimSpace(in))
+	if i := strings.Index(d, "://"); i >= 0 {
+		d = d[i+3:]
+	}
+	if i := strings.IndexAny(d, "/?#"); i >= 0 {
+		d = d[:i]
+	}
+	d = strings.TrimPrefix(d, "*")
+	d = strings.Trim(d, ".")
+	if d == "" || strings.ContainsAny(d, " \t:@*") {
+		return "", false
+	}
+	a, err := idna.Lookup.ToASCII(d)
+	if err != nil || a == "" || len(a) > 253 {
+		return "", false
+	}
+	if _, ok := dns.IsDomainName(a); !ok {
+		return "", false
+	}
+	return a, true
+}
+
+// decide says whether p asks for a pause on network n. known is false when
+// that cannot be told right now: there is no network, the traffic goes
+// through a tunnel, or the router has not been heard from yet.
+func decide(p Pause, n sysdns.Network) (pause, known bool) {
+	switch n.Kind {
+	case sysdns.KindWifi:
+		if p.Wifi {
+			return true, true
+		}
+	case sysdns.KindWired:
+		if p.Wired {
+			return true, true
+		}
+	default:
+		return false, false
+	}
+	if len(p.Networks) == 0 {
+		return false, true
+	}
+	if n.ID == "" {
+		return false, false
+	}
+	for _, s := range p.Networks {
+		if s.ID == n.ID {
+			return true, true
+		}
+	}
+	return false, true
+}
+
+func (p Pause) any() bool { return p.Wifi || p.Wired || len(p.Networks) > 0 }
 
 // Status is what the engine knows about itself; the app adds its own fields.
 type Status struct {
@@ -48,7 +135,12 @@ type Status struct {
 	// Replaced names previous DNS servers that no longer answered when the
 	// settings were put back, so the system was left on automatic instead.
 	Replaced string
-	Stats    proxy.Stats
+	// Paused means tarzanDNS is switched on but has stepped aside for the
+	// network the computer is on; Network is that network, under the name
+	// it was saved with.
+	Paused  bool
+	Network sysdns.Network
+	Stats   proxy.Stats
 }
 
 type ProbeResult struct {
@@ -68,9 +160,19 @@ type Engine struct {
 	since     time.Time
 	recovered bool
 	replaced  string
+
+	// on means Connect was asked for and Disconnect has not been since. The
+	// forwarder then runs, except on a network the settings say to pause on:
+	// there paused is set and the system resolver is the network's own.
+	on       bool
+	settings Settings // the ones in use while on
+	paused   bool
+	network  sysdns.Network // where it paused
+	watch    int            // counts Connect calls, so an old watcher can tell it is one
+	kick     chan struct{}
 }
 
-func New() *Engine { return &Engine{} }
+func New() *Engine { return &Engine{kick: make(chan struct{}, 1)} }
 
 // Dir is where settings and the DNS backup are kept.
 func Dir() (string, error) {
@@ -98,6 +200,8 @@ func Default() Settings {
 		Selection: []string{"dnssb:unfiltered", "ffmuc:unfiltered", "ledns:unfiltered"},
 		Mode:      proxy.ModePriority,
 		Protocol:  "auto",
+		Direct:    []string{},
+		Pause:     Pause{Networks: []SavedNetwork{}},
 	}
 }
 
@@ -118,6 +222,31 @@ func Valid(s Settings) Settings {
 	default:
 		s.Protocol = "auto"
 	}
+	direct := []string{}
+	for _, d := range s.Direct {
+		if d, ok := CleanDomain(d); ok && !seen["direct "+d] && len(direct) < maxDirect {
+			seen["direct "+d] = true
+			direct = append(direct, d)
+		}
+	}
+	s.Direct = direct
+	networks := []SavedNetwork{}
+	for _, n := range s.Pause.Networks {
+		n.ID = strings.ToLower(strings.TrimSpace(n.ID))
+		if n.ID == "" || seen["network "+n.ID] || len(networks) == maxNetworks {
+			continue
+		}
+		seen["network "+n.ID] = true
+		if n.Kind != sysdns.KindWired {
+			n.Kind = sysdns.KindWifi
+		}
+		n.Name = strings.TrimSpace(n.Name)
+		if r := []rune(n.Name); len(r) > 64 {
+			n.Name = string(r[:64])
+		}
+		networks = append(networks, n)
+	}
+	s.Pause.Networks = networks
 	return s
 }
 
@@ -148,9 +277,42 @@ func (e *Engine) Save(s Settings) {
 	}
 	e.mu.Lock()
 	defer e.mu.Unlock()
-	if e.server != nil && usable(s) {
-		e.server.SetPool(buildPool(s), s.Mode)
+	if !usable(s) {
+		return
 	}
+	if e.on {
+		e.settings = s
+		e.nudge()
+	}
+	if e.server != nil {
+		e.server.SetPool(buildPool(s), s.Mode)
+		e.server.SetDirect(s.Direct, networkServers)
+	}
+}
+
+// nudge has the network watcher look again now instead of at its next turn.
+func (e *Engine) nudge() {
+	select {
+	case e.kick <- struct{}{}:
+	default:
+	}
+}
+
+var netServers struct {
+	sync.Mutex
+	at   time.Time
+	list []string
+}
+
+// networkServers is sysdns.NetworkServers, asked at most every ten seconds.
+func networkServers() []string {
+	netServers.Lock()
+	defer netServers.Unlock()
+	// An empty answer is not kept: the network may only just have come up.
+	if len(netServers.list) == 0 || time.Since(netServers.at) > 10*time.Second {
+		netServers.list, netServers.at = sysdns.NetworkServers(), time.Now()
+	}
+	return netServers.list
 }
 
 // spreadKey returns the key that decides which resolver gets which site in
@@ -309,30 +471,124 @@ func (e *Engine) Recover() bool {
 }
 
 // Connect starts the forwarder, checks that the chosen resolvers answer, and
-// only then points the system resolver at it.
+// only then points the system resolver at it. On a network the settings say
+// to pause on, it does none of that yet and waits for another network.
 func (e *Engine) Connect(s Settings) error {
-	return e.start(s, "")
+	s = Valid(s)
+	if !usable(s) {
+		return errors.New("E_PICK_ONE")
+	}
+	var here sysdns.Network
+	if s.Pause.any() {
+		here = sysdns.CurrentNetwork()
+	}
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	if e.on || e.server != nil {
+		return nil
+	}
+	if pause, _ := decide(s.Pause, here); pause {
+		e.paused, e.network = true, here
+	} else if err := e.start(s, ""); err != nil {
+		return err
+	}
+	e.on, e.settings = true, s
+	e.watch++
+	go e.watchNetwork(e.watch)
+	return nil
 }
 
 // Serve starts the forwarder on addr and leaves the system resolver alone:
 // for a machine whose DNS is set by hand, or one that answers for others.
 func (e *Engine) Serve(s Settings, addr string) error {
-	return e.start(s, addr)
-}
-
-func (e *Engine) start(s Settings, addr string) error {
 	s = Valid(s)
 	if !usable(s) {
 		return errors.New("E_PICK_ONE")
 	}
 	e.mu.Lock()
 	defer e.mu.Unlock()
-	if e.server != nil {
+	if e.on || e.server != nil {
 		return nil
 	}
+	return e.start(s, addr)
+}
+
+// watchNetwork runs from Connect to Disconnect. Every few seconds, and right
+// after the settings change, it looks at which network the computer is on:
+// on one to pause on it gives the system resolver back, and on any other it
+// takes it again.
+func (e *Engine) watchNetwork(id int) {
+	for {
+		select {
+		case <-e.kick:
+		case <-time.After(4 * time.Second):
+		}
+		e.mu.Lock()
+		live, idle := e.on && e.watch == id, !e.settings.Pause.any() && !e.paused
+		e.mu.Unlock()
+		if !live {
+			return
+		}
+		if idle {
+			continue // no rule to apply: nothing to look up
+		}
+		if !e.step(id, sysdns.CurrentNetwork()) {
+			return
+		}
+	}
+}
+
+// What step does to the system, so a test can stand in for it.
+var (
+	restoreDNS = sysdns.Restore
+	startAgain = func(e *Engine) error { return e.start(e.settings, "") }
+)
+
+// step is one turn of watchNetwork, given the network the computer is on. It
+// returns false once the watcher numbered id is no longer wanted.
+func (e *Engine) step(id int, here sysdns.Network) bool {
+	e.mu.Lock()
+	if !e.on || e.watch != id {
+		e.mu.Unlock()
+		return false
+	}
+	pause, known := decide(e.settings.Pause, here)
+	var stop *proxy.Server
+	switch {
+	case !known:
+		// Between networks, or behind a tunnel: stay as we are.
+	case pause && e.server != nil:
+		dropped, err := restoreDNS(deadCheck(e.server))
+		if err != nil {
+			break // still forwarding; try again next time round
+		}
+		stop = e.server
+		e.server, e.listen, e.warning = nil, "", ""
+		e.replaced = strings.Join(dropped, ", ")
+		e.paused, e.network = true, here
+	case pause:
+		e.network = here
+	case e.paused:
+		// A network that is not on the list. If the resolvers do not answer
+		// yet, this is tried again next time round.
+		if startAgain(e) == nil {
+			e.paused = false
+		}
+	}
+	e.mu.Unlock()
+	if stop != nil {
+		stop.Stop()
+	}
+	return true
+}
+
+// start does the work of Connect and Serve. The caller holds e.mu and has
+// checked the settings.
+func (e *Engine) start(s Settings, addr string) error {
 	srv := proxy.New()
 	srv.SetSecret(spreadKey())
 	srv.SetPool(buildPool(s), s.Mode)
+	srv.SetDirect(s.Direct, networkServers)
 	var ip string
 	var port int
 	var err error
@@ -410,6 +666,7 @@ func (e *Engine) Disconnect() error {
 	e.mu.Lock()
 	srv := e.server
 	if srv == nil {
+		e.on, e.paused = false, false
 		e.mu.Unlock()
 		return nil
 	}
@@ -424,6 +681,7 @@ func (e *Engine) Disconnect() error {
 	}
 	e.server = nil
 	e.listen, e.warning = "", ""
+	e.on, e.paused = false, false
 	e.mu.Unlock()
 	srv.Stop()
 	return nil
@@ -434,6 +692,14 @@ func (e *Engine) Status() Status {
 	defer e.mu.Unlock()
 	st := Status{Recovered: e.recovered, Replaced: e.replaced}
 	st.Stats.Upstreams = []proxy.UpstreamStats{}
+	if e.paused {
+		st.Paused, st.Network = true, e.network
+		for _, n := range e.settings.Pause.Networks {
+			if n.ID == e.network.ID && n.Name != "" {
+				st.Network.Name = n.Name
+			}
+		}
+	}
 	if e.server != nil {
 		st.Connected = true
 		st.Listen = e.listen

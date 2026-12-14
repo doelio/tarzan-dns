@@ -10,6 +10,9 @@ export const flags: Record<string, string> = {
   BE: '<rect width="8" height="24" fill="#111"/><rect x="8" width="8" height="24" fill="#fdda24"/><rect x="16" width="8" height="24" fill="#ef3340"/>',
   IT: '<rect width="8" height="24" fill="#009246"/><rect x="8" width="8" height="24" fill="#fff"/><rect x="16" width="8" height="24" fill="#ce2b37"/>',
   ES: '<rect width="24" height="24" fill="#aa151b"/><rect y="7" width="24" height="10" fill="#f1bf00"/>',
+  DK: '<rect width="24" height="24" fill="#c8102e"/><rect x="7" width="3.4" height="24" fill="#fff"/><rect y="10.3" width="24" height="3.4" fill="#fff"/>',
+  LU: '<rect width="24" height="8" fill="#ef3340"/><rect y="8" width="24" height="8" fill="#fff"/><rect y="16" width="24" height="8" fill="#00a3e0"/>',
+  NL: '<rect width="24" height="8" fill="#ae1c28"/><rect y="8" width="24" height="8" fill="#fff"/><rect y="16" width="24" height="8" fill="#21468b"/>',
   PT: '<rect width="24" height="24" fill="#da291c"/><rect width="9.6" height="24" fill="#046a38"/><circle cx="9.6" cy="12" r="3.4" fill="#ffe900"/>',
 };
 

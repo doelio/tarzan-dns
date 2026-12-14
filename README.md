@@ -40,10 +40,15 @@ one big one, you're never stuck.
 - **Hide my IP address**: lookups go through a relay (see below)
 - **Spread mode**: each site sticks to one of your resolvers, so none of them
   sees everything
+- **[Exceptions](https://tarzandns.eu/exceptions/)**: domains you leave to your
+  network's own DNS, like a work intranet or your router's page
+- **[Networks](https://tarzandns.eu/networks/)**: pause on a network you pick,
+  on all Wi-Fi or on all wired networks; you're connected again when you leave
 - Your old DNS settings come back when you quit (or at the next launch, after a
   crash)
 
-No account, no telemetry. It checks tarzandns.eu once a day for updates.
+No account, no telemetry. It checks tarzandns.eu once a day for updates, or
+when you ask it to in the options.
 
 ## Hide my IP address
 
@@ -61,6 +66,7 @@ to pass your subnet on ([RFC 7871](https://www.rfc-editor.org/rfc/rfc7871)).
     tarzand up -mode spread             # spread mode
     tarzand up -oblivious               # hide your IP address
     tarzand up -listen 0.0.0.0:53       # answer for your whole network
+    tarzand up -direct lan,corp.example # leave these to the network's own DNS
     tarzand restore                     # put the old DNS back
 
 With `-listen` it leaves the machine's own DNS alone, so you can point Pi-hole,
